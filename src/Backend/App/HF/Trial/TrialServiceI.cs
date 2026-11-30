@@ -7,7 +7,7 @@ namespace Backend.App.HF.Trial
         Task<TrialEnt> GetTrialById(long trialId);
         Task<TrialEnt?> GetTrialOrCreate(SessionEnt session, TrialDto dto);
         Task<TrialEnt> UpdateTrial(SessionEnt session, TrialEnt trial, TrialDto dto);
-        Task<TrialDto?> NewTrial(SessionEnt session);
+        Task<TrialDto?> NewTrial(SessionEnt session, long trialGroupId);
 
 
         Task<TrialConfigDto> GetConfiguration(SessionEnt session);

@@ -12,6 +12,7 @@ namespace Backend.App.HF.Trial.Ent
     {
         public TrialEnt() { }
 
+        public long TrialGroupId { get; set; }
         public int Status { get; set; }
 
         public override void Decode() { }

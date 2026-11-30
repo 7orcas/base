@@ -188,11 +188,11 @@ namespace Backend.App.HF.Trial
         /// <returns></returns>
         [CrudAtt(GC.CrudCreate)]
         [AuditListAtt(GC.CrudCreate)]
-        [HttpGet("new")]
-        public async Task<IActionResult> New()
+        [HttpGet("new/{trialGroupId}")]
+        public async Task<IActionResult> New([FromRoute] int trialGroupId)
         {
             var session = HttpContext.Items["session"] as SessionEnt;
-            var dto = await _trialService.NewTrial(session);
+            var dto = await _trialService.NewTrial(session, trialGroupId);
 
             return Ok(new _ResponseDto
             {

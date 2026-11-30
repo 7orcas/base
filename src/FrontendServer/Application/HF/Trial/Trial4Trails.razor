@@ -4,6 +4,7 @@
 @inject ConfigService ConfS
 
 <div style="height:100%; display:flex; flex-direction:column; @GetDebugBorder("yellow")">
+    <DebugInfo FileName="@ComponentName" />
 
     @if (loadStatus.IsError)
     {
@@ -15,7 +16,7 @@
     {
         <Loading LoadStatus=@loadStatus />
         
-        <MudGrid Class="no-wrap-grid" Spacing="0" Style="@($"flex:1; min-height:0; height:0;{GetDebugBorder("orange")}")">
+        <MudGrid Class="no-wrap-grid" Spacing="0" Style="@($"flex:1; min-height:0; height:0;")">
 
             @if (listUtil.ShowList)
             {
@@ -25,6 +26,7 @@
                         <ListPanel TDto="TrialDto"
                                    List="@list" 
                                    CodeKey="Code"
+                                   ShowActive="false"
                                    OnItemSelected="@OnItemSelected" />
                     </MudPaper>
                 </MudItem>
@@ -32,10 +34,10 @@
             <!-- Right Side Details -->
             <MudItem xs="10" Style="height:100%; display:flex; flex-direction:column; min-height:0;">
                 <MudPaper Elevation="0" Outlined="false" Style="flex:1; min-height:0; overflow:auto; padding-right:20px;">
-                    <TrialGroup21T21Detail Selections="listUtil.Selections"
-                                          Refresh="@Refresh"
-                                          PageStatus="@pageStatus" 
-                                          FieldDefinitionUtil="@fieldDefinitionUtil"/>
+                    <Trial41Detail Selections="listUtil.Selections"
+                                   Refresh="@Refresh"
+                                   ParentStatus="@ParentStatus"
+                                   TrialDef="@TrialDef" />
                 </MudPaper>
             </MudItem>
 
@@ -50,26 +52,16 @@
 @using GC = FrontendServer.GlobalConstants;
 @using FrontendServer.Base._Base;
 @using Newtonsoft.Json;
-@using Microsoft.AspNetCore.SignalR.Client;
 
 @code {
+    [Parameter] public ListModel<TrialGroupDto> Selection { get; set; } = new ListModel<TrialGroupDto>(new TrialGroupDto());
+    [Parameter] public EventCallback Refresh { get; set; }
+    [Parameter] public PageStatus ParentStatus { get; set; }
+    [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
+
     private List<ListModel<TrialDto>> list = new List<ListModel<TrialDto>>();
     private ListUtil<TrialDto> listUtil = new ListUtil<TrialDto>();
     private MudTable<ListModel<TrialDto>> _listTable;
-    private FieldDefinitionUtil fieldDefinitionUtil;
-    private TrialConfigDto _configDto;
-    private HubConnection? _connection;
-
-
-    [Parameter] public ListModel<TrialGroupDto> Selection { get; set; } = new ListModel<TrialGroupDto>(new TrialGroupDto());
-    [Parameter] public EventCallback Refresh { get; set; }
-
-    protected override async Task OnInitializedAsync()
-    {
-        var defs = await GetDefinition(GetUrl("TrialDef"));
-        fieldDefinitionUtil = new FieldDefinitionUtil(defs);
-        _configDto = await GetAsync<TrialConfigDto>(GetUrl("TrialConfig"), false);
-    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -171,52 +163,13 @@
         {
             var record = await GetAsync<TrialDto>(GetUrlSlash("TrialGet") + dto.Id, false);
             dto.Load(record);
-            await GetSingalRConnection(dto);
         }
 
         listUtil.Select(dto);
         StateHasChanged();
     }
 
-    private async Task GetSingalRConnection(ListModel<TrialDto> sel)
-    {
-        try
-        {
-            var url = _configDto.TrialProgressHubUrl;
-            var token = await ConfS.GetToken();
-
-            _connection = new HubConnectionBuilder()
-                .WithUrl(url, options =>
-                {
-                    options.AccessTokenProvider = () =>
-                        Task.FromResult(token);
-                })
-                .WithAutomaticReconnect()
-                .Build();
-
-       
-            _connection.On<TrialDto>(
-                _configDto.TrialProgressChanged,
-               dto =>
-                {
-                    sel.dto = dto;
-                    InvokeAsync(StateHasChanged);
-                });
-
-            await _connection.StartAsync();
-
-            await _connection.InvokeAsync(
-                "Subscribe",
-                sel.dto.Id.ToString());
-
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex);
-        }
-
-    }
-
+    
 
     private async Task SaveAsync()
     {

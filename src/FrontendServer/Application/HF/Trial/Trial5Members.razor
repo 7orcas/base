@@ -1,0 +1,155 @@
+@inherits BasePage
+@attribute [Authorize]
+@inject IDialogService DialogService;
+@inject ConfigService ConfS
+
+<div style="height:100%; display:flex; flex-direction:column; @GetDebugBorder("yellow")">
+    <DebugInfo FileName="@ComponentName" />
+
+    @if (loadStatus.IsError)
+    {
+        <Error LoadStatus=@loadStatus>
+            @loadStatus.Exception
+        </Error>
+    }
+    else
+    {
+        <Loading LoadStatus=@loadStatus />
+
+        <MudTable Style="@($"flex:1; min-height:0; table-layout:fixed; width:100%;")"
+                T="ListModel<TrialGroupMemberDto>"
+                @ref="_tableRef"
+                Items="@List"
+                Filter="FilterCode"
+                Height="100%"
+                FixedHeader="true"
+                Hover="true"
+                Bordered="true"
+                Striped="true"
+                RowClassFunc="GetRowClass">
+
+            <ColGroup>
+                <col style="width:70%;" />
+                <col style="width:30%;" />
+            </ColGroup>
+            
+            <HeaderContent>
+                <MudTh>
+                    <div style="display:flex; flex-direction:column;">
+                        <div style="display:flex; align-items:center;">
+                            <Label Key="Member" />
+                            <MudIconButton Icon="@Icons.Material.Filled.FilterList"
+                            Size="Size.Small"
+                            Color="@(_showCodeFilter ? Color.Primary : Color.Default)"
+                            OnClick="ToggleCodeFilter" />
+                        </div>
+                        @if (_showCodeFilter)
+                        {
+                            <MudTextField T="string"
+                            @bind-Value="_codeFilter"
+                            Immediate="true"
+                            Placeholder="@GetLabel("FilterX")"
+                            Margin="Margin.Dense"
+                            Variant="Variant.Text" />
+                        }
+                    </div>
+                </MudTh>
+                <MudTh><Label Key="AdminM" /></MudTh>
+            </HeaderContent>
+
+            <RowTemplate>
+                <MudTd DataLabel="CodeKey"
+                        Class="@GetListRowClass(context)">
+                        @context.dto.UserName
+                </MudTd>
+                <MudTd DataLabel="AdminM">
+                    <MudCheckBox T="bool" ReadOnly="true" @bind-Value="context.dto.IsAdmin" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+
+    }
+</div>
+
+
+@using System.Net
+@using MudBlazor
+@using FrontendServer.Base.Util
+@using GC = FrontendServer.GlobalConstants;
+@using FrontendServer.Base._Base;
+@using Newtonsoft.Json;
+@using Microsoft.AspNetCore.SignalR.Client;
+
+@code {
+    [Parameter] public ListModel<TrialGroupDto> Selection { get; set; } = new ListModel<TrialGroupDto>(new TrialGroupDto());
+    [Parameter] public EventCallback Refresh { get; set; }
+    [Parameter] public PageStatus ParentStatus { get; set; }
+
+    private List<ListModel<TrialGroupMemberDto>> List = new List<ListModel<TrialGroupMemberDto>>();
+    private MudTable<ListModel<TrialDto>> _listTable;
+    private MudTable<ListModel<TrialGroupMemberDto>> _tableRef;
+    private bool _showCodeFilter;
+    private string _codeFilter = string.Empty;
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var defs = await GetDefinition(GetUrl("TrialDef"));
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitialiseBasePage();
+
+            // pageStatus.IsEditMode = PageStatus.orCrudCUD();
+            // pageStatus.isCrudC = PageStatus.isCrudU || PageStatus.isCrudC;
+
+            LoadList();
+            StateHasChanged();
+        }
+    }
+    
+    private async Task LoadList()
+    {
+        var list = await GetAsync<List<TrialGroupMemberDto>>(GetUrlSlash("TrialGroupMemberGet") + Selection.Id, false);
+        foreach (var u in list)
+        {
+            List.Add(new ListModel<TrialGroupMemberDto>(u));
+        }
+        StateHasChanged();
+    }
+
+   
+    private bool FilterCode(ListModel<TrialGroupMemberDto> item)
+    {
+        if (string.IsNullOrWhiteSpace(_codeFilter))
+            return true;
+
+        return item.dto.UserName?.Contains(
+            _codeFilter,
+            StringComparison.OrdinalIgnoreCase) == true;
+    }
+
+    private string GetRowClass(ListModel<TrialGroupMemberDto> item, int index)
+    {
+        if (item.IsValidationError())
+            return "error-row" + GetLightDarkClassSuffix();
+
+        else if (item.IsValidationWarning())
+            return "warning-row" + GetLightDarkClassSuffix();
+
+        return string.Empty;
+    }
+
+    private void ToggleCodeFilter()
+    {
+        _showCodeFilter = !_showCodeFilter;
+    }
+
+    
+
+}

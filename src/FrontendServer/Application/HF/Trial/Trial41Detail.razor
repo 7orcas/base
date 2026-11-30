@@ -1,9 +1,10 @@
 @inherits BasePage
 @inject NavigationManager NavigationManager
 
-<div style="height:100%; overflow:auto;">
+<div style="height:100%; overflow:auto;@GetDebugBorder("pink")">
+    <DebugInfo FileName="@ComponentName" />
 
-    <table style="flex:1; min-height:0; table-layout:fixed; width:100%;@GetDebugBorder("pink")">
+    <table style="flex:1; min-height:0; table-layout:fixed; width:100%;">
 
         <tbody class="mud-table-body">
             <tr class="XXmud-table-row">
@@ -94,6 +95,8 @@
 @code {
     [Parameter] public List<ListModel<TrialDto>> Selections { get; set; } = new List<ListModel<TrialDto>>();
     [Parameter] public EventCallback Refresh { get; set; }
+    [Parameter] public PageStatus ParentStatus { get; set; }
+    [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
 
     private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
 

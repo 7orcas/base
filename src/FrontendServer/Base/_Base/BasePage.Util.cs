@@ -64,5 +64,6 @@ namespace FrontendServer.Base._Base
             return await dialog.Result;
         }
        
+        public string ComponentName => GetType().Name;
     }
 }

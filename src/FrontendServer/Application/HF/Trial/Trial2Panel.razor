@@ -4,10 +4,10 @@
 @using GC = FrontendServer.GlobalConstants;
 @using FrontendServer.Base._Base;
 
-<div style="height:100%; overflow:auto;">
+<div style="height:100%; overflow:auto; @GetDebugBorder("pink")">
+    <DebugInfo FileName="@ComponentName" />
 
-    <table style="flex:1; min-height:0; table-layout:fixed; width:100%;@GetDebugBorder("pink")">
-
+    <table style="flex:1; min-height:0; table-layout:fixed; width:100%;">
         <tbody class="mud-table-body">
             <tr class="XXmud-table-row">
                 @foreach (var record in Selections.Where(x => x.IsSelected))
@@ -26,30 +26,33 @@
                             </MudExpansionPanel>
                         }
 
-                        <MudTabs ActivePanelIndex="@GetSelectedTab(record.Id)"
+                        <MudTabs Rounded="true"
+                                 Border="true"
+                                 Elevation="1"
+                                 Outlined="true"
+                                 ActivePanelIndex="@GetSelectedTab(record.Id)"
                                  ActivePanelIndexChanged="@(i => _selectedTabs[record.Id] = i)">
                             
                             <MudTabPanel Text="@GetLabel("TrialSt")">
-                                <TrialGroup21T1Start Selection="record" 
-                                                     Refresh="@Refresh"
-                                                     PageStatus="@pageStatus" />
+                                <Trial3Start Selection="record" 
+                                             Refresh="@Refresh"
+                                             ParentStatus="@ParentStatus"
+                                             TrialDef="@TrialDef"
+                                             TrialConfigDto="@TrialConfigDto" />
                             </MudTabPanel>
 
                             <MudTabPanel Text="@GetLabel("Trials")">
-                                <TrialGroup21T20Trails Selection="record"
-                                                  Refresh="@Refresh"
-                                                  PageStatus="@pageStatus" />
+                                <Trial4Trails Selection="record"
+                                              Refresh="@Refresh"
+                                              ParentStatus="@ParentStatus" />
                             </MudTabPanel>
 
                             <MudTabPanel Text="@GetLabel("TrialGrpSb")">
-                                <TrialGroup21T22Members Selection="record"
-                                                  Refresh="@Refresh"
-                                                  PageStatus="@pageStatus" />   
+                                <Trial5Members Selection="record"
+                                               Refresh="@Refresh"
+                                               ParentStatus="@ParentStatus" />
                             </MudTabPanel>
                         </MudTabs>
-
-
-
 
                 </td>
             }
@@ -62,10 +65,11 @@
 @code {
     [Parameter] public List<ListModel<TrialGroupDto>> Selections { get; set; } = new List<ListModel<TrialGroupDto>>();
     [Parameter] public EventCallback Refresh { get; set; }
-    
-    private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
-    private Dictionary<long, int> _selectedTabs = new();
+    [Parameter] public PageStatus ParentStatus { get; set; }
+    [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
+    [Parameter] public TrialConfigDto TrialConfigDto { get; set; }
 
+    private Dictionary<long, int> _selectedTabs = new();
 
     private int GetSelectedTab(long id)
     {

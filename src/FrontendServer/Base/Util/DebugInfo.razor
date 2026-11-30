@@ -1,0 +1,15 @@
+﻿@if (IsFileName())
+{
+    <div>@FileName</div>
+}
+
+@inject ConfigService ConfS
+@code {
+
+    [Parameter] public string FileName { get; set; }
+
+    private bool IsFileName()
+    {
+        return ConfS != null && ConfS.IsDebugMode;
+    }
+}

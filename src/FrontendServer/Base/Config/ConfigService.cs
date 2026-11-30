@@ -49,8 +49,8 @@ namespace FrontendServer.Base.Config
         public LoginParameters? loginParameters {  get; set; }
         public bool IsInitialized => config != null;
         public ConfigDto? Config => config;
-        public bool IsDebugMode => config != null && config.DebugMode;
-        public bool IsDebugBorder => false;
+        public bool IsDebugMode => config != null && config.User.IsDebugMode;
+        public bool IsDebugBorder => config != null && config.User.IsDebugBorder;
 
         public void Set(ConfigDto config) => this.config = config;
 

@@ -3,9 +3,10 @@
 @using GC = FrontendServer.GlobalConstants;
 @using FrontendServer.Base._Base;
 
-<div style="height:100%; display:flex; flex-direction:column; min-height:0;">
+<div style="height:100%; display:flex; flex-direction:column; @GetDebugBorder("blue")">
+    <DebugInfo FileName="@ComponentName" />
 
-    <MudTable Style="@($"flex:1; min-height:0; table-layout:fixed; width:100%; {@GetDebugBorder("blue")}")"
+    <MudTable Style="@($"flex:1; min-height:0; table-layout:fixed; width:100%;")"
               T="ListModel<TrialGroupDto>"
               @ref="_tableRef"
               Items="@List"
@@ -16,7 +17,7 @@
               Bordered="true"
               Striped="true"
               RowClassFunc="GetRowClass">
-
+        
 
         <ColGroup>
             <col style="width:1%;" />

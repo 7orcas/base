@@ -6,6 +6,7 @@
 
 
 <ConfirmNavigation List="list" />
+<DebugInfo FileName="@ComponentName" />
 
 <div style="height:100%; display:flex; flex-direction:column; @GetDebugBorder("yellow")">
 
@@ -26,7 +27,7 @@
                 <!-- Left Side List -->
                 <MudItem xs="2" Style="height:100%; display:flex; flex-direction:column; min-height:0; max-width:300px;">
                     <MudPaper Elevation="0" Outlined="true" Style="flex:1; min-height:0; display:flex; flex-direction:column;">
-                        <TrialGroup1List List="@list" 
+                        <Trial1List List="@list" 
                                          OnItemSelected="@OnItemSelected" />
                     </MudPaper>
                 </MudItem>
@@ -34,10 +35,11 @@
             <!-- Right Side Details -->
             <MudItem xs="10" Style="height:100%; display:flex; flex-direction:column; min-height:0;">
                 <MudPaper Elevation="0" Outlined="false" Style="flex:1; min-height:0; overflow:auto; padding-right:20px;">
-                    <TrialGroup20Panel Selections="listUtil.Selections"
+                    <Trial2Panel Selections="listUtil.Selections"
                                       Refresh="@Refresh"
-                                      PageStatus="@pageStatus" 
-                                      FieldDefinitionUtil="@fieldDefinitionUtil" />
+                                      ParentStatus="@pageStatus" 
+                                      TrialDef="@trialDef"
+                                      TrialConfigDto="@trialConfigDto" />
                 </MudPaper>
             </MudItem>
 
@@ -58,13 +60,14 @@
     private List<ListModel<TrialGroupDto>> list = new List<ListModel<TrialGroupDto>>();
     private ListUtil<TrialGroupDto> listUtil = new ListUtil<TrialGroupDto>();
     private MudTable<ListModel<TrialGroupDto>> _listTable;
-    private FieldDefinitionUtil fieldDefinitionUtil;
-
+    private FieldDefinitionUtil trialDef;
+    private TrialConfigDto trialConfigDto;
 
     protected override async Task OnInitializedAsync()
     {
         var defs = await GetDefinition(GetUrl("TrialGroupDef"));
-        fieldDefinitionUtil = new FieldDefinitionUtil(defs);
+        trialDef = new FieldDefinitionUtil(defs);
+        trialConfigDto = await GetAsync<TrialConfigDto>(GetUrl("TrialConfig"), false);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -72,6 +75,8 @@
         if (firstRender)
         {
             await InitialiseBasePage();
+
+            pageStatus.testString = "Test String";
 
             //Always make edit mode
             pageStatus.IsEditMode = pageStatus.orCrudCUD();

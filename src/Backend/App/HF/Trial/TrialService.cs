@@ -58,7 +58,7 @@ namespace Backend.App.HF.Trial
 
 
         /// <summary>
-        /// Return the specific trial for the passed in id
+        /// Return the specific info for the passed in id
         /// </summary>
         /// <param name="trialId"></param>
         /// <returns></returns>
@@ -68,7 +68,7 @@ namespace Backend.App.HF.Trial
         }
 
         /// <summary>
-        /// Populate a dto for a trial
+        /// Populate a dto for a info
         /// </summary>
         /// <param name="session"></param>
         /// <param name="entity"></param>
@@ -78,6 +78,7 @@ namespace Backend.App.HF.Trial
             return new TrialDto
             {
                 Id = entity.Id,
+                TrialGroupId = entity.TrialGroupId,
                 Status = entity.Status,
                 StatusDescription = GetStatusDescription(session, entity.Status),
                 Code = entity.Code,
@@ -101,7 +102,7 @@ namespace Backend.App.HF.Trial
         }
 
         /// <summary>
-        /// Get trial configurations for the client
+        /// Get info configurations for the client
         /// </summary>
         /// <param name="session"></param>
         /// <returns></returns>
@@ -115,7 +116,7 @@ namespace Backend.App.HF.Trial
 
 
         /// <summary>
-        /// Get trial field definitions
+        /// Get info field definitions
         /// </summary>
         /// <param name="session"></param>
         /// <returns></returns>
@@ -126,7 +127,7 @@ namespace Backend.App.HF.Trial
         }
 
         /// <summary>
-        /// Validate a list of trial dtos
+        /// Validate a list of info dtos
         /// </summary>
         /// <param name="session"></param>
         /// <param name="dtos"></param>
@@ -150,7 +151,7 @@ namespace Backend.App.HF.Trial
         }
 
         /// <summary>
-        /// Return the specific trial for the passed in dto, or create a new one if it doesn't exist
+        /// Return the specific info for the passed in dto, or create a new one if it doesn't exist
         /// </summary>
         /// <param name="session"></param>
         /// <param name="dto"></param>
@@ -190,12 +191,14 @@ namespace Backend.App.HF.Trial
         /// Note it is not saved to the database yet, it is just a template for creating a new Trial dto
         /// </summary>
         /// <param name="session"></param>
+        /// <param name="trialGroupId"></param>
         /// <returns></returns>
-        public async Task<TrialDto?> NewTrial(SessionEnt session)
+        public async Task<TrialDto?> NewTrial(SessionEnt session, long trialGroupId)
         {
             var ent = new TrialEnt()
             {
                 Id = GetTempId(),
+                TrialGroupId = trialGroupId,
                 OrgNr = session.Org.Nr,
                 Code = "",
                 Description = "",
@@ -208,21 +211,25 @@ namespace Backend.App.HF.Trial
 
         public async Task<TrialInfo> StartTrial(SessionEnt session, TrialDto dto)
         {
-            var trial = new TrialInfo
+            var info = new TrialInfo
             {
                 Id = dto.Id,
                 Status = (int)GC.TrialStatus.Running,
                 Count = 0
             };
-            
-            await _trialRepo.UpdateStatus(session, trial.Id, trial.Status);
-            dto.Status = trial.Status;
-            dto.StatusDescription = GetStatusDescription(session, trial.Status);
+            var trial = new TrialEnt();
 
-            _ = Task.Run(() => RunTrial(session, trial, dto, _memoryCache));
+            trial = await _trialRepo.Update(session, trial, dto);
+            dto.Id = trial.Id;
 
-            _memoryCache.Set(Key(trial.Id), trial);
-            return trial;
+            await _trialRepo.UpdateStatus(session, info.Id, info.Status);
+            dto.Status = info.Status;
+            dto.StatusDescription = GetStatusDescription(session, info.Status);
+
+            _ = Task.Run(() => RunTrial(session, info, dto, _memoryCache));
+
+            _memoryCache.Set(Key(info.Id), info);
+            return info;
         }
 
         private async Task RunTrial(SessionEnt session, TrialInfo trial, TrialDto dto, IMemoryCache memoryCache)
@@ -230,7 +237,7 @@ namespace Backend.App.HF.Trial
             using var scope = _scopeFactory.CreateScope();
             var trialRepo = scope.ServiceProvider.GetRequiredService<TrialRepoI>();
 
-            for (int i = 0; i <= 30; i++)
+            for (int i = 0; i <= 3000; i++)
             {
                 trial.Count = i;
                 dto.Count = i;
@@ -262,7 +269,7 @@ namespace Backend.App.HF.Trial
 
 
         /// <summary>
-        /// Populate a dto with trial run status
+        /// Populate a dto with info run status
         /// </summary>
         /// <param name="session"></param>
         /// <param name="entity"></param>

@@ -7,6 +7,7 @@ public class TrialConfig : IEntityTypeConfiguration<TrialEnt>
     {
         entity.ToTable("trial", "hf");
         entity.Property(e => e.Id).HasColumnName("id");
+        entity.Property(e => e.TrialGroupId).HasColumnName("trialgroupid");
         entity.Property(e => e.Status).HasColumnName("status");
         entity.Property(e => e.OrgNr).HasColumnName("orgnr");
         entity.Property(e => e.Code).HasColumnName("code");

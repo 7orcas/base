@@ -109,12 +109,12 @@ namespace Backend.Base.Config
             var orgConfig = _memoryCache.Get<ConfigOrg>(GC.CacheKeyOrgConfigPrefix + org.Nr);
 
             //Is there a cached version of the config for this user?
-            var cachedConfigDto = await _userCacheService.GetCache<ConfigDto>(session, GetUserCacheKey(org.Nr));
-            cachedConfigDto ??= ConfigDto.CreateEmpty();
+            var configDto = await _userCacheService.GetCache<ConfigDto>(session, GetUserCacheKey(org.Nr));
+            configDto ??= ConfigDto.CreateEmpty();
 
             var langCodeCurrent = session.LangCodeCurrent;
-            if (!string.IsNullOrEmpty(cachedConfigDto.Label.LangCode))
-                langCodeCurrent = cachedConfigDto.Label.LangCode;
+            if (!string.IsNullOrEmpty(configDto.Label.LangCode))
+                langCodeCurrent = configDto.Label.LangCode;
             langCodeCurrent = ValidateLanguageCode.Validate(session, orgConfig, langCodeCurrent);
 
             var langs = new List<LanguageConfigDto>();
@@ -129,36 +129,27 @@ namespace Backend.Base.Config
                 });
             }
 
-            return new ConfigDto
-            {
-                UniqueUserId = session.UserAccountId + 987123564,
-                UniqueSessionId = UniqueSessionId.GetId(),
+            configDto.UniqueUserId = session.UserAccountId + 987123564;
+            configDto.UniqueSessionId = UniqueSessionId.GetId();
 
-                Org = new OrgConfigDto
-                {
-                    Nr = session.Org.Nr,
-                    Code = session.Org.Code,
-                    Description = session.Org.Description,
-                    Icon = session.Org.Icon
-                },
+            configDto.Org.Nr = session.Org.Nr;
+            configDto.Org.Code = session.Org.Code;
+            configDto.Org.Description = session.Org.Description;
+            configDto.Org.Icon = session.Org.Icon;
 
-                User = new UserConfigDto
-                {
-                    Username = session.Username,
-                    IsService = session.IsService,
-                    IsAdmin = session.IsAdmin,
-                },
+            configDto.User.Username = session.Username;
+            configDto.User.IsService = session.IsService;
+            configDto.User.IsAdmin = session.IsAdmin;
+                
+            configDto.Languages = langs.ToArray();
 
-                Languages = langs.ToArray(),
-                Label = new LabelConfigDto
-                {
-                    LangCode = langCodeCurrent,
-                    Variant = org.LangCodeVariant,
-                    ShowTooltip = true,
-                    IsAdmin = session.IsAdmin && cachedConfigDto.Label.IsAdmin,
-                    HighlightNoKey = cachedConfigDto.Label.HighlightNoKey, 
-                },
-            };
+            configDto.Label.LangCode = langCodeCurrent;
+            configDto.Label.Variant = org.LangCodeVariant;
+            configDto.Label.ShowTooltip = true;
+            configDto.Label.IsAdmin = session.IsAdmin && configDto.Label.IsAdmin;
+            configDto.Label.HighlightNoKey = configDto.Label.HighlightNoKey;
+            
+            return configDto;
         }
 
         public string GetUserCacheKey(int orgNr) => "UserConfig_" + orgNr;

@@ -5,11 +5,10 @@
     {
         public long UniqueUserId { get; set; }
         public long UniqueSessionId { get; set; }
-        public OrgConfigDto Org { get; set; }
-        public LanguageConfigDto[] Languages { get; set; }
-        public LabelConfigDto Label { get; set; }
-        public UserConfigDto User { get; set; }
-        public bool DebugMode { get; set; } = false;
+        public OrgConfigDto Org { get; set; } = new OrgConfigDto();
+        public LanguageConfigDto[] Languages { get; set; } = Array.Empty<LanguageConfigDto>();
+        public LabelConfigDto Label { get; set; } = new LabelConfigDto();
+        public UserConfigDto User { get; set; } = new UserConfigDto();
         public string UrlLogin { get; set; }
 
         public static ConfigDto CreateEmpty()
@@ -56,6 +55,8 @@
         public string Username { get; set; }
         public bool IsService { get; set; } = false;
         public bool IsAdmin { get; set; } = false;
+        public bool IsDebugMode { get; set; } = false;
+        public bool IsDebugBorder { get; set; } = false;
     }
 
 }

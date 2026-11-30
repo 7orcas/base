@@ -93,27 +93,36 @@ namespace Backend.App.HF.Trial
         /// <returns></returns>
         public async Task<TrialEnt> Update(SessionEnt session, TrialEnt trial, TrialDto dto)
         {
-            if (dto.IsDelete)
+            try
             {
-                _context.Trials.Remove(trial);
+                if (dto.IsDelete)
+                {
+                    _context.Trials.Remove(trial);
+                    await _context.SaveChangesAsync();
+                    return null;
+                }
+
+                trial.TrialGroupId = dto.TrialGroupId;
+                trial.Code = dto.Code;
+                trial.Description = dto.Description;
+                trial.OrgNr = dto.OrgNr;
+                trial.IsActive = dto.IsActive;
+                trial.Status = dto.Status;
+                VersionIncrement(trial);
+
+                trial.Encode();
+
+                if (dto.IsNew())
+                    _context.Trials.Add(trial);
+                
                 await _context.SaveChangesAsync();
-                return null;
+                return trial;
             }
-            
-            trial.Code = dto.Code;
-            trial.Description = dto.Description;
-            trial.OrgNr = dto.OrgNr;
-            trial.IsActive = dto.IsActive;
-            trial.Status = dto.Status;
-            VersionIncrement(trial);
-
-            trial.Encode();
-
-            if (dto.IsNew())
-                _context.Trials.Add(trial);
-
-            await _context.SaveChangesAsync();
-            return trial;
+            catch
+            {
+                _log.Error($"Error updating trial with ID {trial.Id}");
+                throw;
+            }
         }
 
         /// <summary>

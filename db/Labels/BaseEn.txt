@@ -254,4 +254,6 @@ TrialSt4,Unknown
 TrialEr1,Trial not found
 TrialEr2,Trial did not start
 Members,Members
+DebugM,Debug Mode
+DebugB,Debug Border
 <LAST>,<LAST LINE>
