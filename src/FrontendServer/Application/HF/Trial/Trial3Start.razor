@@ -96,6 +96,7 @@
     private TrialDto trialDto;
     private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
     private HubConnection? _connection;
+    private bool isConnecting = false;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -103,6 +104,29 @@
         {
             trialDto = await GetAsync<TrialDto>(GetUrlSlash("TrialNew") + Selection.dto.Id, false);
             StateHasChanged();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Selection == null)
+            return;
+
+        if (isConnecting)
+            return;
+
+        if (_connection is not null)
+            return;
+
+        isConnecting = true;
+
+        try
+        {
+            await GetSignalRConnection(Selection.dto.Id);
+        }
+        finally
+        {
+            isConnecting = false;
         }
     }
 
@@ -138,13 +162,13 @@
                     
         }
 
-        await GetSingalRConnection(trialDto);
+        await GetSignalRConnection(trialDto.TrialGroupId);
         loadStatus.ResetSaving();
         StateHasChanged();
     }
 
 
-    private async Task GetSingalRConnection(TrialDto sel)
+    private async Task GetSignalRConnection(long trialGroupId)
     {
         try
         {
@@ -173,7 +197,7 @@
 
             await _connection.InvokeAsync(
                 "Subscribe",
-                sel.Id.ToString());
+                trialGroupId.ToString());
 
         }
         catch (Exception ex)
@@ -181,6 +205,14 @@
             Console.WriteLine(ex);
         }
 
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_connection is not null)
+        {
+            await _connection.DisposeAsync();
+        }
     }
 
 

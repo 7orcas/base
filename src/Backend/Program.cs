@@ -45,7 +45,7 @@ ZRateLimiter.Use(app);
 ZMiddleware.Configure(app);
 ZLogging.ConfigureRequests(app);
 ZVersionApi.Use(app);
-Backend.Program.App.HF.ZHubApp.Configure(app);
+Backend.Program.App.HF.ZSignalRHubApp.Configure(app);
 
 
 if (!app.Environment.IsProduction())

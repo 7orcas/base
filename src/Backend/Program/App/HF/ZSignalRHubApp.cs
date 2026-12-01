@@ -3,7 +3,7 @@ using GC = Backend.App.HF.GlobalConstantsHF;
 
 namespace Backend.Program.App.HF
 {
-    public class ZHubApp
+    public class ZSignalRHubApp
     {
         static public void Configure(WebApplication app)
         {

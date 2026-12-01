@@ -213,7 +213,7 @@ namespace Backend.App.HF.Trial
         {
             var info = new TrialInfo
             {
-                Id = dto.Id,
+                Id = dto.TrialGroupId,
                 Status = (int)GC.TrialStatus.Running,
                 Count = 0
             };
