@@ -21,6 +21,7 @@ global using FrontendServer.Base.Audit;
 global using FrontendServer.Base.Logout;
 global using FrontendServer.Base.Http;
 global using FrontendServer.Base.Validation;
+global using FrontendServer.Base.DebugConsole;
 
 global using FrontendServer.Application;
 global using FrontendServer.Application.Machines;

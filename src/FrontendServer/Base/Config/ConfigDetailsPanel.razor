@@ -41,6 +41,12 @@
                          ReadOnly="@(!@dto.User.IsService)"
                          Variant="Variant.Filled">
             </MudCheckBox>
+
+            <MudCheckBox Label="@GetLabel("DebugC")"
+                         @bind-Value="@dto.User.IsDebugConsole"
+                         ReadOnly="@(!@dto.User.IsService)"
+                         Variant="Variant.Filled">
+            </MudCheckBox>
         }
 
     </div>

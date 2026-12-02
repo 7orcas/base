@@ -256,4 +256,5 @@ TrialEr2,Trial did not start
 Members,Members
 DebugM,Debug Mode
 DebugB,Debug Border
+DebugC,Debug Console
 <LAST>,<LAST LINE>

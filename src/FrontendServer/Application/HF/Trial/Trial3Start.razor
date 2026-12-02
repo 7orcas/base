@@ -1,6 +1,7 @@
 @inherits BasePage
 @inject NavigationManager NavigationManager
 @inject ConfigService ConfS
+@inject DebugConsoleService DebugS
 
 <div style="height:100%; overflow:auto; @GetDebugBorder("pink")">
     <DebugInfo FileName="@ComponentName" />
@@ -175,6 +176,7 @@
             var url = TrialConfigDto.TrialProgressHubUrl;
             var token = await ConfS.GetToken();
 
+            DebugS.Log("SignalR connecting");
             _connection = new HubConnectionBuilder()
                 .WithUrl(url, options =>
                 {
@@ -198,10 +200,11 @@
             await _connection.InvokeAsync(
                 "Subscribe",
                 trialGroupId.ToString());
-
+            DebugS.Log($"Subscribed to {trialGroupId}");
         }
         catch (Exception ex)
         {
+            DebugS.Log("SignalR connect error:" + ex.Message);
             Console.WriteLine(ex);
         }
 

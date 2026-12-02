@@ -57,6 +57,7 @@
         public bool IsAdmin { get; set; } = false;
         public bool IsDebugMode { get; set; } = false;
         public bool IsDebugBorder { get; set; } = false;
+        public bool IsDebugConsole { get; set; } = false;
     }
 
 }

@@ -83,7 +83,7 @@
             </MudMainContent>
 
 
-            <MudPaper Style="height: 40px; flex-shrink: 0;"
+            <MudPaper Style="@($"height: {FooterHeight()}px; flex-shrink: 0;")"
                       Class="bottom-bar d-flex justify-space-between align-center" 
                       Elevation="0" 
                       Square="true">
@@ -91,10 +91,39 @@
                     &nbsp;@_username&nbsp;&nbsp;
                     @_versionNumber
                 </div>
-                <div style="display: flex; gap: 16px;">
-                    2222222222222222222222222222222222222222222222222222222222
-                </div>
-                <div style="display: flex; align-items: center; gap: 12px;">
+                @if(ConfS.IsDebugConsole)
+                {
+                    <div style="
+                        flex:1;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        overflow-y:auto;
+                        height:100%;">
+
+                        <div style="
+                            width:100%;
+                            text-align:center;
+                            font-size:0.8rem;
+                            font-family:Consolas, monospace;">
+
+                            @foreach (var message in DebugS.Messages.Reverse().Take(5))
+                            {
+                                <div>@message</div>
+                            }
+
+                        </div>
+                    </div>
+                }
+                <div style="
+                    min-width:100px;
+                    display:flex;
+                    justify-content:flex-end;
+                    align-items:center;
+                    gap:12px;">
+
+                    @* Right-side controls *@
+
                 </div>
             </MudPaper>
 
@@ -114,6 +143,7 @@
 @inject ThemeService TS
 @inject LogoutService LgS
 @inject ProtectedSessionStorage PS
+@inject DebugConsoleService DebugS
 @code {
 
     [Inject] IJSRuntime JS { get; set; } = default!;
@@ -153,6 +183,7 @@
         {
             ConfS.OnInitialized += HandleConfigInitialized;
         }
+        DebugS.OnChanged += RefreshLayout;
     }
 
     private void HandleConfigInitialized() => InvokeAsync(StateHasChanged);
@@ -191,6 +222,7 @@
     {
         LS.OnLabelsChanged -= RefreshLayout;
         ConfS.OnInitialized -= HandleConfigInitialized;
+        DebugS.OnChanged -= RefreshLayout;
     }
 
     [JSInvokable]
@@ -229,4 +261,6 @@
         _versionNumber = LS.GetLabel("Ver") + ": " + versionDto?.Version ?? "0";
     }
 
+    private int FooterHeight() => ConfS.IsDebugConsole ? 100 : 40;
+    
 }
