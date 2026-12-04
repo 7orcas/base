@@ -148,6 +148,8 @@
     private async Task StartTrial()
     {
         loadStatus.SetSaving();
+        Selection.Validation = null;
+        await Refresh.InvokeAsync();
 
         var response = await PostAsync<TrialDto>(GetUrl("StartTrial"), trialDto);
         var r2 = null as _ResponseDto;

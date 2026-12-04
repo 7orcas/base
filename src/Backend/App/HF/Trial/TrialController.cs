@@ -17,6 +17,7 @@ namespace Backend.App.HF.Trial
     {
         private readonly TrialServiceI _trialService;
         private const string SearchCacheKey = "TrialSearch";
+        private const int Running = (int)GC.TrialStatus.Running;
 
         /// <summary>
         /// Constructor
@@ -144,7 +145,7 @@ namespace Backend.App.HF.Trial
             var list = update.Updates as List<TrialDto>;
 
             //Validate 
-            var vals = await _trialService.ValidateTrials(session, list);
+            var vals = await _trialService.ValidateTrials(session, list, null);
             if (vals.Count > 0)
                 return Ok(new _ResponseDto
                 {
@@ -211,7 +212,7 @@ namespace Backend.App.HF.Trial
             var session = HttpContext.Items["session"] as SessionEntHF;
 
             //Validate 
-            var vals = await _trialService.ValidateTrials(session, new List<TrialDto> { dto });
+            var vals = await _trialService.ValidateTrials(session, new List<TrialDto> { dto }, Running);
             if (vals.Count > 0)
                 return Ok(new _ResponseDto
                 {
@@ -222,7 +223,7 @@ namespace Backend.App.HF.Trial
 
             var trial = await _trialService.StartTrial(session, dto);
                 
-            if (trial.Status != (int)GC.TrialStatus.Running)
+            if (trial.Status != Running)
             {
                 return Ok(new _ResponseDto
                 {

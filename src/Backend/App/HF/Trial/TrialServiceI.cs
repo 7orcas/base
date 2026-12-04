@@ -11,7 +11,7 @@ namespace Backend.App.HF.Trial
 
         Task<TrialConfigDto> GetConfiguration(SessionEntHF session);
         Task<DefinitionDto> GetDefinition(SessionEntHF session);
-        Task<List<ValidationDto>> ValidateTrials(SessionEntHF session, List<TrialDto> update);
+        Task<List<ValidationDto>> ValidateTrials(SessionEntHF session, List<TrialDto> update, int? status);
 
 
         List<TrialDto> Populate(SessionEntHF session, List<TrialEnt> entities);

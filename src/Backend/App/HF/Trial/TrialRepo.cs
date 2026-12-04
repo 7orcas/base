@@ -34,7 +34,8 @@ namespace Backend.App.HF.Trial
             var parameters = new DynamicParameters();
             var includeCode = !string.IsNullOrWhiteSpace(search.Code);
 
-            var sql = "SELECT DISTINCT r.id, r.status, r.code, r.descr AS Description, r.updated, r.version, r.isactive " +
+            var sql = "SELECT DISTINCT r.id, r.status, r.code, r.descr AS Description, r.updated, r.version, r.isactive," +
+                            "r.started, r.finished, r.trials, r.encoded " +
                        "FROM hf.trial AS r " +
                        "WHERE r.trialgroupid = @TrailGroupId ";
 
@@ -53,10 +54,13 @@ namespace Backend.App.HF.Trial
         /// <param name="session"></param>
         /// <param name="search"></param>
         /// <returns></returns>
-        public async Task<int> GetCount(SessionEntHF session, long trialGroupId)
+        public async Task<int> GetCount(SessionEntHF session, long trialGroupId, int? status)
         {
             var sql = "SELECT COUNT(*) FROM hf.trial AS r " +
                        "WHERE r.trialgroupid = " + trialGroupId;
+
+            if (status.HasValue)
+                sql += " AND r.status = " + status.Value;
 
             try
             {

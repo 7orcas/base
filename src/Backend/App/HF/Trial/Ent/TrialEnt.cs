@@ -17,8 +17,8 @@ namespace Backend.App.HF.Trial.Ent
 
         public long TrialGroupId { get; set; }
         public int Status { get; set; }
-        public DateTimeOffset Started { get; set; }
-        public DateTimeOffset Finished { get; set; }
+        public DateTimeOffset? Started { get; set; }
+        public DateTimeOffset? Finished { get; set; }
         public int Trials { get; set; }
 
         [NotMapped]

@@ -63,7 +63,7 @@ namespace Backend.Base.Org
             return org;
         }
 
-        public async Task<OrgEnt?> Update(OrgDto orgDto)
+        public async Task<OrgEnt?> Update(SessionEnt session, OrgDto orgDto)
         {
             var org = await GetByNr(orgDto.Nr);
 
@@ -72,55 +72,44 @@ namespace Backend.Base.Org
                        
             org.Decode();
 
-            org.Code = orgDto.Code;
-            org.Description = orgDto.Description;
-            org.IsActive = orgDto.IsActive;
-            org.ApiKey = orgDto.ApiKey;
-            org.Mfa = orgDto.Mfa;
-            org.IsRememberMeEnabled = orgDto.IsRememberMeEnabled;
-            org.IsMasqueradeEnabled = orgDto.IsMasqueradeEnabled;
-            org.IsPasswordResetEnabled = orgDto.IsPasswordResetEnabled;
-            org.IsSignupEnabled = orgDto.IsSignupEnabled;
-            org.IsEmailRequired = orgDto.IsEmailRequired;
-            org.IsEmailVerified = orgDto.IsEmailVerified;
-            org.IsEmailHtml = orgDto.IsEmailHtml;
-            org.LangCode = orgDto.LangCode;
-            org.LangCodeVariant = orgDto.LangCodeVariant;
+            //org.Code = orgDto.Code;
+            //org.Description = orgDto.Description;
+            //org.IsActive = orgDto.IsActive;
+            //org.ApiKey = orgDto.ApiKey;
+            //org.Mfa = orgDto.Mfa;
+            //org.IsRememberMeEnabled = orgDto.IsRememberMeEnabled;
+            //org.IsMasqueradeEnabled = orgDto.IsMasqueradeEnabled;
+            //org.IsPasswordResetEnabled = orgDto.IsPasswordResetEnabled;
+            //org.IsSignupEnabled = orgDto.IsSignupEnabled;
+            //org.IsEmailRequired = orgDto.IsEmailRequired;
+            //org.IsEmailVerified = orgDto.IsEmailVerified;
+            //org.IsEmailHtml = orgDto.IsEmailHtml;
+            //org.LangCode = orgDto.LangCode;
+            //org.LangCodeVariant = orgDto.LangCodeVariant;
+            CopyProperties(orgDto, org);
 
             VersionIncrement(org);
 
-            var langs = new List<Language>();
+            org.Encoding.Languages = new List<Language>();
             foreach (var langDto in orgDto.Languages)
             {
-                langs.Add(new Language
-                {
-                    LangCode = langDto.LangCode,
-                    IsVisible = langDto.IsVisible,
-                    IsEditable = langDto.IsEditable,
-                });
+                var l = new Language();
+                CopyProperties(langDto, l);
+                org.Encoding.Languages.Add(l);
             }
 
-            var pw = new PasswordRule()
-            {
-                MinLength = orgDto.PasswordRule.MinLength,
-                MaxLength = orgDto.PasswordRule.MaxLength,
-                IsMixedCase = orgDto.PasswordRule.IsMixedCase,
-                IsNonLetter = orgDto.PasswordRule.IsNonLetter,
-                IsNumber = orgDto.PasswordRule.IsNumber,
-            };
+            org.Encoding.PasswordRule = new PasswordRule();
+            CopyProperties(orgDto.PasswordRule, org.Encoding.PasswordRule);
 
-            var attempts = new LoginAttemptRule()
+            org.Encoding.LoginAttemptRule = new LoginAttemptRule();
+            CopyProperties(orgDto.LoginAttemptRule, org.Encoding.LoginAttemptRule);
+
+            if (session is SessionEntHF)
             {
-                WarningAttempts = orgDto.LoginAttemptRule.WarningAttempts,
-                LockoutAttempts = orgDto.LoginAttemptRule.LockoutAttempts,
-                WarningLockoutMinutes = orgDto.LoginAttemptRule.WarningLockoutMinutes,
-                LockoutPasswordResetLink = orgDto.LoginAttemptRule.LockoutPasswordResetLink,
-                WarningPasswordResetLink = orgDto.LoginAttemptRule.WarningPasswordResetLink,
-            };
-            
-            org.Encoding.Languages = langs;
-            org.Encoding.PasswordRule = pw;
-            org.Encoding.LoginAttemptRule = attempts;
+                var encHf = (OrgEncHF)org.Encoding;
+                encHf.TrialConfig = new TrialRunConfig();
+                CopyProperties(orgDto.TrialRunConfig, encHf.TrialConfig);
+            }
 
             org.Encode();
 

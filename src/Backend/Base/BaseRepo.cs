@@ -199,6 +199,11 @@ namespace Backend.Base
             return _tempIdService.GetTempId();
         }
 
+        public static void CopyProperties<TSource, TDestination>(TSource source, TDestination destination)
+        {
+            BaseService.CopyProperties(source, destination);
+        }
+
     }
 
     public class VersionInfo : VersionI

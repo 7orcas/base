@@ -104,7 +104,22 @@
                                                            PageStatus="@PageStatus"
                                                            FieldDefinitionUtil="@FieldDefinitionUtil" />
                                         </fieldset>
-                                        
+
+                                        @if(dto.TrialRunConfig != null)
+                                        {
+                                            <fieldset class="config-panel" style="flex:1 1 30%; max-width:350px;">
+
+                                                <legend class="config-panel-title">
+                                                    @GetLabel("TrialSb")
+                                                </legend>
+
+                                                <OrgTrialRunPanel Dto="dto.TrialRunConfig"
+                                                                  Refresh="@Refresh"
+                                                                  PageStatus="@PageStatus"
+                                                                  FieldDefinitionUtil="@FieldDefinitionUtil" />
+                                            </fieldset>
+                                        }
+
                                     </div>
                                 </ChildContent>
                             </MudExpansionPanel>

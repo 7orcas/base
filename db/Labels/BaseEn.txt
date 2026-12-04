@@ -255,6 +255,7 @@ TrialSt3,Failed
 TrialSt4,Unknown
 TrialEr1,Trial not found
 TrialEr2,Trial did not start
+TrialEr3,Only one trial can be running at a time
 Members,Members
 DebugM,Debug Mode
 DebugB,Debug Border

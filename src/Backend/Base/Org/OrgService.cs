@@ -95,6 +95,14 @@ namespace Backend.Base.Org
 
             CopyProperties(org, orgDto);
 
+            if (session is SessionEntHF)
+            {
+                var encHf = (OrgEncHF)enc;
+
+                var trialRunConfigDto = new TrialRunConfigDtoHF();
+                CopyProperties(encHf.TrialConfig, trialRunConfigDto);
+                orgDto.TrialRunConfig = trialRunConfigDto;
+            }
 
             return orgDto;
         }
@@ -162,7 +170,7 @@ namespace Backend.Base.Org
 
         public async Task<OrgEnt?> UpdateOrg(SessionEnt session, OrgDto orgDto)
         {
-            return await _orgRepo.Update(orgDto);
+            return await _orgRepo.Update(session, orgDto);
         }
 
         

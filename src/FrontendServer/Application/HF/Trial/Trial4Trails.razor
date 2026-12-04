@@ -40,7 +40,6 @@
                                    TrialDef="@TrialDef" />
                 </MudPaper>
             </MudItem>
-
         </MudGrid>
     }
 </div>
@@ -77,7 +76,7 @@
             if (pageStatus.isCrudC)
                 AddToolbarAddNew(AddRecord);
 
-           // AddToolbarExport(Export);
+            // AddToolbarExport(Export);
 
             if (pageStatus.isCrudU || pageStatus.isCrudC)
                 AddToolbarSave(SaveAsync);
@@ -104,17 +103,17 @@
             listUtil.Clear();
             await LoadList(search);
 
- //           var result = await OpenSearchDialog<TrialSearchDialog>();
- //           if (!result.Canceled)
- //           {
- //               listUtil.Clear();
- //               var data = (TrialSearch)result.Data;
- //               await LoadList(data);
- //           }
+            //           var result = await OpenSearchDialog<TrialSearchDialog>();
+            //           if (!result.Canceled)
+            //           {
+            //               listUtil.Clear();
+            //               var data = (TrialSearch)result.Data;
+            //               await LoadList(data);
+            //           }
         }
     }
 
-    
+
     private async Task LoadList(TrialSearch search)
     {
         var response = await PostAsync<_ResponseDto, TrialSearch>(GetUrl("TrialList"), search);

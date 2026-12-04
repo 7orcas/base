@@ -1,0 +1,33 @@
+﻿@inherits BaseComponent
+
+@using MudBlazor
+@using GC = FrontendServer.GlobalConstants;
+@using FrontendServer.Base._Base;
+
+
+<NumericField Width=GC.TextFieldWidth.TextShort
+              LangCode="TrialMx"
+              ReadOnly="@(!IsEditActive)"
+              PageStatus=@PageStatus
+              Required="@IsRequired(nameof(TrialRunConfigDto.MaxTrials))"
+              Immediate="true"
+              Value="@Dto.MaxTrials" 
+              ValueChanged="@((int val) => Dto.MaxTrials = val)"
+              ValueExpression="() => Dto.MaxTrials" />
+
+<NumericField Width=GC.TextFieldWidth.TextShort
+              LangCode="TrialFreq"
+              ReadOnly="@(!IsEditActive)"
+              PageStatus=@PageStatus
+              Required="@IsRequired(nameof(TrialRunConfigDto.TrialFrequencyMS))"
+              Immediate="true"
+              Value="@Dto.TrialFrequencyMS" 
+              ValueChanged="@((int val) => Dto.TrialFrequencyMS = val)"
+              ValueExpression="() => Dto.TrialFrequencyMS" />
+                                
+@code {
+    [Parameter] public TrialRunConfigDtoHF Dto { get; set; }
+    [Parameter] public EventCallback Refresh { get; set; }
+    [Parameter] public PageStatus ParentStatus { get; set; }
+
+}

@@ -75,13 +75,18 @@ namespace Backend.App.HF.Trial
         /// <returns></returns>
         public TrialDto Populate(SessionEntHF session, TrialEnt entity)
         {
-            var trialRunConfig = ((TrialEnc)entity.Encoding).TrialRunConfig;
-
-            var trialRunConfigDto = new TrialRunConfigDto
+            var trialRunConfigDto = null as TrialRunConfigDto;
+            try
             {
-                MaxTrials = trialRunConfig.MaxTrials,
-                TrialFrequencyMS = trialRunConfig.TrialFrequencyMS
-            };
+                var trialRunConfig = ((TrialEnc)entity.Encoding).TrialRunConfig;
+
+                trialRunConfigDto = new TrialRunConfigDto
+                {
+                    MaxTrials = trialRunConfig.MaxTrials,
+                    TrialFrequencyMS = trialRunConfig.TrialFrequencyMS
+                };
+            }
+            catch { }
 
             return new TrialDto
             {
@@ -140,8 +145,9 @@ namespace Backend.App.HF.Trial
         /// </summary>
         /// <param name="session"></param>
         /// <param name="dtos"></param>
+        /// <param name="status"></param>
         /// <returns></returns>
-        public async Task<List<ValidationDto>> ValidateTrials(SessionEntHF session, List<TrialDto> update)
+        public async Task<List<ValidationDto>> ValidateTrials(SessionEntHF session, List<TrialDto> update, int? status)
         {
             var validator = new TrialVal(session, _trialRepo);
             var vals = new List<ValidationDto>();
@@ -149,6 +155,23 @@ namespace Backend.App.HF.Trial
             foreach (var dto in update)
             {
                 if (dto.IsDelete) continue;
+
+                if (status.HasValue)
+                {
+                    var count = await _trialRepo.GetCount(session, dto.TrialGroupId, status);
+                    if (count > 0)
+                    {
+                        vals.Add(new ValidationDto
+                        {
+                            Id = dto.Id,
+                            Messages = new List<ValidationMessageDto> {new ValidationMessageDto{
+                                IsError = true,
+                                Message = session.GetLabel("TrialEr3", "Only one trial can be running at a time")
+                            }}
+                        });
+                        continue;
+                    }
+                }
 
                 dto.OrgNr = session.OrgNr;
 
@@ -205,15 +228,17 @@ namespace Backend.App.HF.Trial
         public async Task<TrialDto?> NewTrial(SessionEntHF session, long trialGroupId)
         {
 
-            var count = await _trialRepo.GetCount(session, trialGroupId);
+            var count = await _trialRepo.GetCount(session, trialGroupId, null);
             var code = session.GetLabel("Trial", "Trial") + " " + ++count;
             var org = session.Org as OrgEntHF;
-            
+            var enc = org.Encoding;
+            var encHf = (OrgEncHF)enc;
+            var trialConfig = encHf.TrialConfig;
 
             var trialRunConfig = new TrialRunConfig
             {
-                MaxTrials = 10,
-                TrialFrequencyMS = 1000
+                MaxTrials = trialConfig.MaxTrials,
+                TrialFrequencyMS = trialConfig.TrialFrequencyMS
             };
             var encode = new TrialEnc
             {
@@ -301,7 +326,7 @@ namespace Backend.App.HF.Trial
             trialX.Trials = trial.Trials;
 
             await trialRepo.Update(session, trialX);
-            memoryCache.Remove(Key(trial.Id));
+            memoryCache.Remove(Key(trialX.Id));
 
             dto.Status = trialX.Status;
             dto.StatusDescription = GetStatusDescription(session, trialX.Status);
