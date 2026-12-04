@@ -48,6 +48,8 @@ global using Backend.Program.App.HF;
 global using System.Diagnostics;
 global using Dapper;
 
+global using Backend.App.HF.Base.Org.Ent;
+global using Backend.App.HF.Base.Session.Ent;
 global using Backend.App.HF.Trial;
 global using Backend.App.HF.Trial.Ent;
 global using Backend.App.HF.Trial.TrialGroup;

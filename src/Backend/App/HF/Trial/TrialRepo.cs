@@ -1,7 +1,8 @@
 
+using Backend.Data;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Backend.Data;
 
 namespace Backend.App.HF.Trial
 {
@@ -28,7 +29,7 @@ namespace Backend.App.HF.Trial
         /// <param name="session"></param>
         /// <param name="search"></param>
         /// <returns></returns>
-        public async Task<List<TrialEnt>> GetList(SessionEnt session, TrialSearch search)
+        public async Task<List<TrialEnt>> GetList(SessionEntHF session, TrialSearch search)
         {
             var parameters = new DynamicParameters();
             var includeCode = !string.IsNullOrWhiteSpace(search.Code);
@@ -47,6 +48,34 @@ namespace Backend.App.HF.Trial
         }
 
         /// <summary>
+        /// Return a count of trials for a group
+        /// </summary>
+        /// <param name="session"></param>
+        /// <param name="search"></param>
+        /// <returns></returns>
+        public async Task<int> GetCount(SessionEntHF session, long trialGroupId)
+        {
+            var sql = "SELECT COUNT(*) FROM hf.trial AS r " +
+                       "WHERE r.trialgroupid = " + trialGroupId;
+
+            try
+            {
+                using var conn = Sql.GetConnection();
+                var result = await conn.QuerySingleAsync<int>(sql);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Log.Logger.Error(
+                    ex,
+                    "Sql failed: {Sql}",
+                    sql);
+                throw;
+            }
+        }
+
+
+        /// <summary>
         /// Return the specific trial for the passed in id
         /// </summary>
         /// <param name="trialId"></param>
@@ -55,8 +84,10 @@ namespace Backend.App.HF.Trial
         {
             try
             {
-                return await _context.Trials 
+                var trial = await _context.Trials 
                     .FirstOrDefaultAsync(x => x.Id == trialId);
+                trial.Decode();
+                return trial;
             }
             catch (Exception ex)
             {
@@ -91,7 +122,7 @@ namespace Backend.App.HF.Trial
         /// <param name="trial"></param>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public async Task<TrialEnt> Update(SessionEnt session, TrialEnt trial, TrialDto dto)
+        public async Task<TrialEnt> Update(SessionEntHF session, TrialEnt trial, TrialDto dto)
         {
             try
             {
@@ -102,11 +133,8 @@ namespace Backend.App.HF.Trial
                     return null;
                 }
 
-                trial.TrialGroupId = dto.TrialGroupId;
                 trial.Code = dto.Code;
                 trial.Description = dto.Description;
-                trial.OrgNr = dto.OrgNr;
-                trial.IsActive = dto.IsActive;
                 trial.Status = dto.Status;
                 VersionIncrement(trial);
 
@@ -126,13 +154,40 @@ namespace Backend.App.HF.Trial
         }
 
         /// <summary>
+        /// Update an existing Trial
+        /// </summary>
+        /// <param name="session"></param>
+        /// <param name="trial"></param>
+        /// <returns></returns>
+        public async Task<TrialEnt> Update(SessionEntHF session, TrialEnt trial)
+        {
+            try
+            {
+                VersionIncrement(trial);
+                trial.Encode();
+                if (trial.IsNew())
+                {
+                    trial.Id = 0;
+                    _context.Trials.Add(trial);
+                }
+                await _context.SaveChangesAsync();
+                return trial;
+            }
+            catch
+            {
+                _log.Error($"Error updating trial with ID {trial.Id}");
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Update, create or delete a Trial
         /// </summary>
         /// <param name="session"></param>
         /// <param name="trial"></param>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public async Task UpdateStatus(SessionEnt session, long trialId, int status)
+        public async Task UpdateStatus(SessionEntHF session, long trialId, int status)
         {
             var trial = await GetById(trialId);
             if (trial == null)

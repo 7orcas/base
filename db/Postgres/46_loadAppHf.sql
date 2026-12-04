@@ -20,9 +20,9 @@ INSERT INTO hf.trial (id, orgnr, trialGroupid, code, descr, status) VALUES
 -- -------------------------------------------------
 -- Fix identity sequences
 -- -------------------------------------------------
-SELECT setval(pg_get_serial_sequence('hf.trialGroup', 'id'),       (SELECT MAX(id) FROM hf.trialGroup));
-SELECT setval(pg_get_serial_sequence('hf.trialGroupUserAcc', 'id'),(SELECT MAX(id) FROM hf.trialGroupUserAcc));
-SELECT setval(pg_get_serial_sequence('hf.trial', 'id'),            (SELECT MAX(id) FROM hf.trial));
+SELECT setval(pg_get_serial_sequence('hf.trialGroup', 'id'),       10000);
+SELECT setval(pg_get_serial_sequence('hf.trialGroupUserAcc', 'id'),10000);
+SELECT setval(pg_get_serial_sequence('hf.trial', 'id'),            10000);
 
 
 COMMIT;

@@ -1,4 +1,7 @@
 
+
+using System.ComponentModel.DataAnnotations.Schema;
+
 /// <summary>
 /// Trial Entity
 /// Created: Nov 2026
@@ -14,8 +17,22 @@ namespace Backend.App.HF.Trial.Ent
 
         public long TrialGroupId { get; set; }
         public int Status { get; set; }
+        public DateTimeOffset Started { get; set; }
+        public DateTimeOffset Finished { get; set; }
+        public int Trials { get; set; }
 
-        public override void Decode() { }
-        public override void Encode() { }
+        [NotMapped]
+        public TrialEnc Encoding { get; set; }
+
+
+        public override void Decode()
+        {
+            Encoding = Decode<TrialEnc>();
+        }
+        public override void Encode()
+        {
+            Encode(Encoding);
+        }
+        
     }
 }

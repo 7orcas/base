@@ -19,12 +19,20 @@ namespace Backend.App.HF.Trial.Ent
         protected override void Configure()
         {
             Add(nameof(TrialDto.Code), "Code")
-                .setMaxLength(40)
-                .setUniqueOrg();
+                .setMaxLength(40);
 
             Add(nameof(TrialDto.Description), "Desc")
                 .resetIsRequired()
                 .setMaxLength(100);
+
+            Add(nameof(TrialDto.trialRunConfigDto.MaxTrials), "TrialMx")
+                .setMinValue(3)
+                .setMaxValue(100);
+
+            Add(nameof(TrialDto.trialRunConfigDto.TrialFrequencyMS), "TrialFreq")
+                .setMinValue(500)
+                .setMaxValue(10000);
+
         }
 
         protected override async Task<bool> IsUniqueOrg(TrialDto dto, string name, object value)

@@ -7,5 +7,18 @@ namespace Common.DTO.App
         public int Status { get; set; }
         public string StatusDescription { get; set; }
         public int Count { get; set; }
+
+     
+        public TrialRunConfigDto trialRunConfigDto { get; set; } 
     }
+
+    public class TrialRunConfigDto
+    {
+        /// Number of trials to run 
+        public int MaxTrials { get; set; } = 300;
+
+        /// Trial frequency in milliseconds
+        public int TrialFrequencyMS { get; set; } = 1000;
+    }
+
 }

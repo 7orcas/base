@@ -242,6 +242,8 @@ Trials,Trials
 TrialSb,Random Number Trials
 TrialSr,Trial Search
 TrialSt,Start a Trial
+TrialMx,Maximum number of trials
+TrialFreq,Trial Frequency (Milliseconds)
 TrialGrp,Trial Group
 TrialsGrp,Trial Groups
 TrialGrpSb,People in this group

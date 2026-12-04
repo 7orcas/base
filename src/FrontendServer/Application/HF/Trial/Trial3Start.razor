@@ -63,8 +63,22 @@
                                             </Label>
                                         </div>
                                     </MudButton>
+                                </div>
+                                
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                  LangCode="TrialMx"
+                                                  PageStatus=@ParentStatus
+                                                  Required="@IsRequired(nameof(TrialRunConfigDto.MaxTrials))"
+                                                  Immediate="true"
+                                                  @bind-Value="@trialDto.trialRunConfigDto.MaxTrials" />
 
-
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                  LangCode="TrialFreq"
+                                                  PageStatus=@ParentStatus
+                                                  Required="@IsRequired(nameof(TrialRunConfigDto.TrialFrequencyMS))"
+                                                  Immediate="true"
+                                                  @bind-Value="@trialDto.trialRunConfigDto.TrialFrequencyMS" />
                                 </div>
                             </ChildContent>
                         </MudExpansionPanel>
@@ -143,29 +157,28 @@
             var r1 = await response.Content.ReadAsStringAsync();
             r2 = JsonConvert.DeserializeObject<_ResponseDto>(r1);
         }
-        else
+
+        if (r2?.Valid == true)
         {
-            //ToDo error response
-            return;
+            await GetSignalRConnection(trialDto.TrialGroupId);
+            loadStatus.ResetSaving();
+            StateHasChanged();
+        }
+        else if (r2?.Validations != null)
+        {
+            Selection.Validation = new ValidationModel
+            {
+                Validation = r2.Validations[0]
+            };
+            await Refresh.InvokeAsync();
+        }
+        else if (!string.IsNullOrEmpty(r2?.ErrorMessage))
+        {
+            loadStatus.ResetSaving();
+            StateHasChanged();
+            await OpenOkDialog(GetLabel("Error"), r2?.ErrorMessage);
         }
 
-        if (r2.Valid)
-        {
-            TrialDto dtoX = JsonConvert.DeserializeObject<TrialDto>(r2.Result.ToString());
-
-          //  selected.dto = dtoX;
-
-        }
-        else
-        {
-            //   loadStatus.SetError();
-            List<ValidationDto> vals = r2?.Validations;
-                    
-        }
-
-        await GetSignalRConnection(trialDto.TrialGroupId);
-        loadStatus.ResetSaving();
-        StateHasChanged();
     }
 
 

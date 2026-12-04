@@ -1,0 +1,11 @@
+﻿namespace Backend.App.HF.Trial.Ent
+{
+    public class TrialRunConfig
+    {
+        /// Default number of trials to run 
+        public int MaxTrials { get; set; } = 300;
+
+        /// Trial frequency in milliseconds, default is 1000ms (1 second)
+        public int TrialFrequencyMS { get; set; } = 1000;
+    }
+}

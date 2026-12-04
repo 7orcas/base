@@ -1,6 +1,8 @@
 using Common.DTO.Base;
 using Common.Validator.Base;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Office2010.ExcelAc;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using GC = Backend.App.HF.GlobalConstantsHF;
 
@@ -37,7 +39,7 @@ namespace Backend.App.HF.Trial
         [HttpGet("config")]
         public async Task<IActionResult> GetConfiguration()
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var config = await _trialService.GetConfiguration(session);
 
             var r = new _ResponseDto
@@ -58,7 +60,7 @@ namespace Backend.App.HF.Trial
         [HttpGet("def")]
         public async Task<IActionResult> GetDefinition()
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var def = await _trialService.GetDefinition(session);
 
             var r = new _ResponseDto
@@ -79,7 +81,7 @@ namespace Backend.App.HF.Trial
         [HttpGet("search")]
         public async Task<IActionResult> GetSearch()
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var s = await GetUserCache<TrialSearch>(session, SearchCacheKey);
             s = s ?? new TrialSearch();
             return Ok(new _ResponseDto(s));
@@ -96,7 +98,7 @@ namespace Backend.App.HF.Trial
         [HttpPost("list")]
         public async Task<IActionResult> GetTrials([FromBody] TrialSearch search)
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var entities = await _trialService.GetTrialList(session, search);
             var list = _trialService.Populate(session, entities);
 
@@ -117,7 +119,7 @@ namespace Backend.App.HF.Trial
         [HttpGet("get/{id}")]
         public async Task<IActionResult> GetTrial(long id)
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var entity = await _trialService.GetTrialById(id);
             var dto = _trialService.Populate(session, entity);
 
@@ -138,7 +140,7 @@ namespace Backend.App.HF.Trial
         [HttpPost("update")]
         public async Task<IActionResult> UpdateTrials([FromBody] UpdateRequest<List<TrialDto>> update)
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var list = update.Updates as List<TrialDto>;
 
             //Validate 
@@ -191,7 +193,7 @@ namespace Backend.App.HF.Trial
         [HttpGet("new/{trialGroupId}")]
         public async Task<IActionResult> New([FromRoute] int trialGroupId)
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var dto = await _trialService.NewTrial(session, trialGroupId);
 
             return Ok(new _ResponseDto
@@ -206,10 +208,21 @@ namespace Backend.App.HF.Trial
         [HttpPost("starttrial")]
         public async Task<IActionResult> StartTrial([FromBody] TrialDto dto)
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
-            var info = await _trialService.StartTrial(session, dto);
+            var session = HttpContext.Items["session"] as SessionEntHF;
+
+            //Validate 
+            var vals = await _trialService.ValidateTrials(session, new List<TrialDto> { dto });
+            if (vals.Count > 0)
+                return Ok(new _ResponseDto
+                {
+                    Valid = false,
+                    Validations = vals
+                });
+
+
+            var trial = await _trialService.StartTrial(session, dto);
                 
-            if (info.Status != (int)GC.TrialStatus.Running)
+            if (trial.Status != (int)GC.TrialStatus.Running)
             {
                 return Ok(new _ResponseDto
                 {

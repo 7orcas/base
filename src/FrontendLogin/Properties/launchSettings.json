@@ -35,7 +35,7 @@
         "LANGCODE": "en",
         "AUTO": "true",
         "zOPEN": "aud001",
-        "xOPEN": "tra001"
+        "OPEN": "trg001"
       }
     },
     "IIS Express": {

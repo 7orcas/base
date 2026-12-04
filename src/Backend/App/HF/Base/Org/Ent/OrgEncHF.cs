@@ -13,19 +13,14 @@ namespace Backend.Base.Org.Ent
     [Keyless]
     public class OrgEncHF : OrgEnc
     {
-       
-        /// <summary>
-        /// Test.
-        /// </summary>
-        [NotMapped]
-        public bool IHfEnabled { get; set; } = true;
 
         /// <summary>
-        /// Test 1.
+        /// Default trial configuration
         /// </summary>
         [NotMapped]
-        public bool IHfEnabled1 { get; set; } = false;
+        public TrialRunConfig TrialConfig { get; set; } = new TrialRunConfig();
 
     }
+
 
 }

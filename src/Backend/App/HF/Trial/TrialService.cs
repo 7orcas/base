@@ -36,7 +36,7 @@ namespace Backend.App.HF.Trial
         /// <param name="session"></param>
         /// <param name="search"></param>
         /// <returns></returns>
-        public async Task<List<TrialEnt>> GetTrialList(SessionEnt session, TrialSearch search)
+        public async Task<List<TrialEnt>> GetTrialList(SessionEntHF session, TrialSearch search)
         {
             return await _trialRepo.GetList(session, search);
         }
@@ -47,7 +47,7 @@ namespace Backend.App.HF.Trial
         /// <param name="session"></param>
         /// <param name="entities"></param>
         /// <returns></returns>
-        public List<TrialDto> Populate(SessionEnt session, List<TrialEnt> entities)
+        public List<TrialDto> Populate(SessionEntHF session, List<TrialEnt> entities)
         {
             var list = new List<TrialDto>();
             foreach (var entity in entities)
@@ -73,8 +73,16 @@ namespace Backend.App.HF.Trial
         /// <param name="session"></param>
         /// <param name="entity"></param>
         /// <returns></returns>
-        public TrialDto Populate(SessionEnt session, TrialEnt entity)
+        public TrialDto Populate(SessionEntHF session, TrialEnt entity)
         {
+            var trialRunConfig = ((TrialEnc)entity.Encoding).TrialRunConfig;
+
+            var trialRunConfigDto = new TrialRunConfigDto
+            {
+                MaxTrials = trialRunConfig.MaxTrials,
+                TrialFrequencyMS = trialRunConfig.TrialFrequencyMS
+            };
+
             return new TrialDto
             {
                 Id = entity.Id,
@@ -86,10 +94,11 @@ namespace Backend.App.HF.Trial
                 IsActive = entity.IsActive,
                 Version = entity.Version,
                 Updated = entity.Updated,
+                trialRunConfigDto = trialRunConfigDto
             };
         }
 
-        private string GetStatusDescription(SessionEnt session, int status)
+        private string GetStatusDescription(SessionEntHF session, int status)
         {
             return status switch
             {
@@ -106,7 +115,7 @@ namespace Backend.App.HF.Trial
         /// </summary>
         /// <param name="session"></param>
         /// <returns></returns>
-        public async Task<TrialConfigDto> GetConfiguration(SessionEnt session)
+        public async Task<TrialConfigDto> GetConfiguration(SessionEntHF session)
         {
             var config = new TrialConfigDto();
             config.TrialProgressHubUrl = AppSettings.Urls.Api + GC.TrialProgressHub;
@@ -120,7 +129,7 @@ namespace Backend.App.HF.Trial
         /// </summary>
         /// <param name="session"></param>
         /// <returns></returns>
-        public async Task<DefinitionDto> GetDefinition(SessionEnt session)
+        public async Task<DefinitionDto> GetDefinition(SessionEntHF session)
         {
             var validator = new TrialVal(session, _trialRepo);
             return validator.GetDefinition();
@@ -132,7 +141,7 @@ namespace Backend.App.HF.Trial
         /// <param name="session"></param>
         /// <param name="dtos"></param>
         /// <returns></returns>
-        public async Task<List<ValidationDto>> ValidateTrials(SessionEnt session, List<TrialDto> update)
+        public async Task<List<ValidationDto>> ValidateTrials(SessionEntHF session, List<TrialDto> update)
         {
             var validator = new TrialVal(session, _trialRepo);
             var vals = new List<ValidationDto>();
@@ -156,7 +165,7 @@ namespace Backend.App.HF.Trial
         /// <param name="session"></param>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public async Task<TrialEnt?> GetTrialOrCreate(SessionEnt session, TrialDto dto)
+        public async Task<TrialEnt?> GetTrialOrCreate(SessionEntHF session, TrialDto dto)
         {
             //No action required
             if (dto.IsNew() && dto.IsDelete)
@@ -181,7 +190,7 @@ namespace Backend.App.HF.Trial
         /// <param name="trial"></param>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public async Task<TrialEnt> UpdateTrial(SessionEnt session, TrialEnt trial, TrialDto dto)
+        public async Task<TrialEnt> UpdateTrial(SessionEntHF session, TrialEnt trial, TrialDto dto)
         {
             return await _trialRepo.Update(session, trial, dto);
         }
@@ -193,91 +202,111 @@ namespace Backend.App.HF.Trial
         /// <param name="session"></param>
         /// <param name="trialGroupId"></param>
         /// <returns></returns>
-        public async Task<TrialDto?> NewTrial(SessionEnt session, long trialGroupId)
+        public async Task<TrialDto?> NewTrial(SessionEntHF session, long trialGroupId)
         {
+
+            var count = await _trialRepo.GetCount(session, trialGroupId);
+            var code = session.GetLabel("Trial", "Trial") + " " + ++count;
+            var org = session.Org as OrgEntHF;
+            
+
+            var trialRunConfig = new TrialRunConfig
+            {
+                MaxTrials = 10,
+                TrialFrequencyMS = 1000
+            };
+            var encode = new TrialEnc
+            {
+                TrialRunConfig = trialRunConfig
+            };
+
             var ent = new TrialEnt()
             {
                 Id = GetTempId(),
                 TrialGroupId = trialGroupId,
+                Status = (int)GC.TrialStatus.Pending,
                 OrgNr = session.Org.Nr,
-                Code = "",
+                Code = code,
                 Description = "",
                 IsActive = true,
                 Version = GC.NewRecordVersion,
+                Encoding = encode
             };
 
             return Populate(session, ent);
         }
 
-        public async Task<TrialInfo> StartTrial(SessionEnt session, TrialDto dto)
+        public async Task<TrialEnt> StartTrial(SessionEntHF session, TrialDto dto)
         {
-            var info = new TrialInfo
-            {
-                Id = dto.TrialGroupId,
-                Status = (int)GC.TrialStatus.Running,
-                Count = 0
-            };
-            var trial = new TrialEnt();
 
-            trial = await _trialRepo.Update(session, trial, dto);
+            var configDto = dto.trialRunConfigDto;
+
+            var trialRunConfig = new TrialRunConfig
+            {
+                MaxTrials = configDto.MaxTrials,
+                TrialFrequencyMS = configDto.TrialFrequencyMS
+            };
+            var encode = new TrialEnc
+            {
+                TrialRunConfig = trialRunConfig
+            };
+
+            var trial = new TrialEnt() {
+                Id = GetTempId(),
+                TrialGroupId = dto.TrialGroupId,
+                OrgNr = session.Org.Nr,
+                Code = dto.Code,
+                Description = dto.Description,
+                IsActive = true,
+                Status = (int)GC.TrialStatus.Running,
+                Started = DateTime.UtcNow,
+                Trials = 0,
+                Encoding = encode
+            };
+
+            trial = await _trialRepo.Update(session, trial);
             dto.Id = trial.Id;
 
-            await _trialRepo.UpdateStatus(session, info.Id, info.Status);
-            dto.Status = info.Status;
-            dto.StatusDescription = GetStatusDescription(session, info.Status);
-
-            _ = Task.Run(() => RunTrial(session, info, dto, _memoryCache));
-
-            _memoryCache.Set(Key(info.Id), info);
-            return info;
-        }
-
-        private async Task RunTrial(SessionEnt session, TrialInfo trial, TrialDto dto, IMemoryCache memoryCache)
-        {
-            using var scope = _scopeFactory.CreateScope();
-            var trialRepo = scope.ServiceProvider.GetRequiredService<TrialRepoI>();
-
-            for (int i = 0; i <= 3000; i++)
-            {
-                trial.Count = i;
-                dto.Count = i;
-
-                await _hub.Clients.Group(trial.Id.ToString())
-                    .SendAsync(GC.TrialProgressChanged, dto);
-
-                await Task.Delay(500);
-            }
-
-            trial.Status = (int)GC.TrialStatus.Completed;
-            await trialRepo.UpdateStatus(session, trial.Id, trial.Status);
-            memoryCache.Remove(Key(trial.Id));
-
+            await _trialRepo.UpdateStatus(session, trial.Id, trial.Status);
             dto.Status = trial.Status;
             dto.StatusDescription = GetStatusDescription(session, trial.Status);
-            await _hub.Clients.Group(trial.Id.ToString())
-                    .SendAsync(GC.TrialProgressChanged, dto);
+
+            _ = Task.Run(() => RunTrial(session, trial, dto, _memoryCache));
+
+            _memoryCache.Set(Key(trial.Id), trial);
+            return trial;
         }
 
-        public async Task<TrialInfo?> GetTrial(long id)
+        private async Task RunTrial(SessionEntHF session, TrialEnt trial, TrialDto dto, IMemoryCache memoryCache)
         {
-            if (_memoryCache.TryGetValue(Key(id), out var cachedValue))
+            var config = ((TrialEnc)trial.Encoding).TrialRunConfig;
+            var hubGroup = trial.TrialGroupId.ToString();
+
+            for (int i = 0; i <= config.MaxTrials; i++)
             {
-                return cachedValue as TrialInfo;
+                trial.Trials = i;
+                dto.Count = i;
+
+                await _hub.Clients.Group(hubGroup)
+                    .SendAsync(GC.TrialProgressChanged, dto);
+
+                await Task.Delay(config.TrialFrequencyMS);
             }
-            return null;
-        }
+                        
+            using var scope = _scopeFactory.CreateScope();
+            var trialRepo = scope.ServiceProvider.GetRequiredService<TrialRepoI>();
+            var trialX = await trialRepo.GetById(trial.Id);
+            trialX.Status = (int)GC.TrialStatus.Completed;
+            trialX.Finished = DateTime.UtcNow;
+            trialX.Trials = trial.Trials;
 
+            await trialRepo.Update(session, trialX);
+            memoryCache.Remove(Key(trial.Id));
 
-        /// <summary>
-        /// Populate a dto with info run status
-        /// </summary>
-        /// <param name="session"></param>
-        /// <param name="entity"></param>
-        /// <returns></returns>
-        public void Populate(SessionEnt session, TrialInfo info, TrialDto dto)
-        {
-            dto.Status = info.Status;
-            dto.StatusDescription = GetStatusDescription(session, info.Status);
+            dto.Status = trialX.Status;
+            dto.StatusDescription = GetStatusDescription(session, trialX.Status);
+            await _hub.Clients.Group(hubGroup)
+                    .SendAsync(GC.TrialProgressChanged, dto);
         }
 
 
