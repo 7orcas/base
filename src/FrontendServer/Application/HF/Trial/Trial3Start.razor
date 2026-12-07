@@ -6,90 +6,78 @@
 <div style="height:100%; overflow:auto; @GetDebugBorder("pink")">
     <DebugInfo FileName="@ComponentName" />
 
-
     @if(trialDto == null)
     {
         <div>GetLabel("UnKnError")</div>
     }
     else
     {
-        <table style="flex:1; min-height:0; table-layout:fixed; width:100%;">
+        <div style="margin: 10px 0px 0px 10px">
 
-            <tbody class="mud-table-body">
-                <tr class="XXmud-table-row">
+            <Label Size="GC.TextSize.Normal" Key="TrialN"></Label>
 
-                    <td style="vertical-align: top; padding: 1px; background-color:white">
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
 
-
-                        <MudExpansionPanel Text=@GetLabel("ConfigG") Expanded="true">
-                            <TitleContent>
-                                <div class="expansion-title">
-                                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                                        <Label Size="GC.TextSize.Normal" Key="ConfigG"></Label>
-                                    </div>
-                                </div>
-                            </TitleContent>
-                            <ChildContent>
-                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-
-                                    <TextField Width=GC.TextFieldWidth.TextShort
-                                               LangCode="Code"
-                                               ReadOnly="!trialDto.IsNew()"
-                                               PageStatus=@ParentStatus
-                                               MaxLength="@GetMaxLength(nameof(trialDto.Code))"
-                                               Required="@IsRequired(nameof(trialDto.Code))"
-                                               Immediate="true"
-                                               @bind-Value="@trialDto.Code" />
+                <TextField Width=GC.TextFieldWidth.TextShort
+                            LangCode="Code"
+                            ReadOnly="!trialDto.IsNew()"
+                            PageStatus=@ParentStatus
+                            MaxLength="@GetMaxLength(nameof(trialDto.Code))"
+                            Required="@IsRequired(nameof(trialDto.Code))"
+                            Immediate="true"
+                            @bind-Value="@trialDto.Code" />
 
 
 
-                                    <TextField Width=GC.TextFieldWidth.TextLong
-                                               LangCode="Desc"
-                                               PageStatus=@ParentStatus
-                                               MaxLength="@GetMaxLength(nameof(trialDto.Description))"
-                                               Required="@IsRequired(nameof(trialDto.Description))"
-                                               Immediate="true"
-                                               @bind-Value="@trialDto.Description" />
+                <TextField Width=GC.TextFieldWidth.TextLong
+                            LangCode="Desc"
+                            PageStatus=@ParentStatus
+                            MaxLength="@GetMaxLength(nameof(trialDto.Description))"
+                            Required="@IsRequired(nameof(trialDto.Description))"
+                            Immediate="true"
+                            @bind-Value="@trialDto.Description" />
 
 
-                                    <MudText>@trialDto.StatusDescription</MudText>
-                                    <MudText>@trialDto.Count</MudText>
-
-                                    <MudButton OnClick="@(() => StartTrial())">
-                                        <div class=" label label-no-link">
-                                            <Label Key="StartTrialX"
-                                                   Size="GC.TextSize.ButtonText"
-                                                   HideTooltip=true>
-                                            </Label>
-                                        </div>
-                                    </MudButton>
-                                </div>
+                
+            </div>
                                 
-                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
-                                                  LangCode="TrialMx"
-                                                  PageStatus=@ParentStatus
-                                                  Required="@IsRequired(nameof(TrialRunConfigDto.MaxTrials))"
-                                                  Immediate="true"
-                                                  @bind-Value="@trialDto.trialRunConfigDto.MaxTrials" />
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <NumericField Width=GC.TextFieldWidth.TextShort
+                                LangCode="TrialMx"
+                                PageStatus=@ParentStatus
+                                Required="@IsRequired(nameof(TrialRunConfigDto.MaxTrials))"
+                                Immediate="true"
+                                @bind-Value="@trialDto.trialRunConfigDto.MaxTrials" />
 
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
-                                                  LangCode="TrialFreq"
-                                                  PageStatus=@ParentStatus
-                                                  Required="@IsRequired(nameof(TrialRunConfigDto.TrialFrequencyMS))"
-                                                  Immediate="true"
-                                                  @bind-Value="@trialDto.trialRunConfigDto.TrialFrequencyMS" />
-                                </div>
-                            </ChildContent>
-                        </MudExpansionPanel>
+                <NumericField Width=GC.TextFieldWidth.TextShort
+                                LangCode="TrialFreq"
+                                PageStatus=@ParentStatus
+                                Required="@IsRequired(nameof(TrialRunConfigDto.TrialFrequencyMS))"
+                                Immediate="true"
+                                @bind-Value="@trialDto.trialRunConfigDto.TrialFrequencyMS" />
+            </div>
 
-                    </td>
-            
-                </tr>
-            </tbody>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
+                @if (ShowStartButton())
+                {
+                    <Button Action="@(() => StartTrial())" LangCode="TrialSt" />
+                }
+                @if (ShowCancelButton())
+                {
+                    <Button Action="@(() => CancelTrial())" LangCode="TrialCn" />
+                }
+            </div>
 
-        </table>
-        
+            @if (ShowProgress())
+            {
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
+                    <MudText>@trialDto.StatusDescription</MudText>
+                    <MudText>@trialDto.Trials</MudText>
+
+                </div>
+            }
+
+        </div>
     }
 </div>
 
@@ -122,36 +110,22 @@
         }
     }
 
-    protected override async Task OnParametersSetAsync()
-    {
-        if (Selection == null)
-            return;
+    protected override async Task OnParametersSetAsync() => await GetSignalRConnection(Selection.dto.Id);
 
-        if (isConnecting)
-            return;
+    private bool ShowStartButton() => trialDto.Status == (int)GC.TrialStatus.Pending;
+    private bool ShowCancelButton() => trialDto.Status == (int)GC.TrialStatus.Running;
+    private bool ShowProgress() => trialDto.Status == (int)GC.TrialStatus.Running;
 
-        if (_connection is not null)
-            return;
+    private async Task StartTrial() => ActionTrial("StartTrial");
+    private async Task CancelTrial() => ActionTrial("CancelTrial");
 
-        isConnecting = true;
-
-        try
-        {
-            await GetSignalRConnection(Selection.dto.Id);
-        }
-        finally
-        {
-            isConnecting = false;
-        }
-    }
-
-    private async Task StartTrial()
+    private async Task ActionTrial(string url)
     {
         loadStatus.SetSaving();
         Selection.Validation = null;
         await Refresh.InvokeAsync();
 
-        var response = await PostAsync<TrialDto>(GetUrl("StartTrial"), trialDto);
+        var response = await PostAsync<TrialDto>(GetUrl(url), trialDto);
         var r2 = null as _ResponseDto;
 
         if (response.StatusCode == HttpStatusCode.OK)
@@ -186,6 +160,17 @@
 
     private async Task GetSignalRConnection(long trialGroupId)
     {
+        if (Selection == null)
+            return;
+
+        if (isConnecting)
+            return;
+
+        if (_connection is not null)
+            return;
+
+        isConnecting = true;
+        
         try
         {
             var url = TrialConfigDto.TrialProgressHubUrl;
@@ -201,7 +186,7 @@
                 .WithAutomaticReconnect()
                 .Build();
 
-       
+
             _connection.On<TrialDto>(
                 TrialConfigDto.TrialProgressChanged,
                dto =>
@@ -222,6 +207,10 @@
             DebugS.Log("SignalR connect error:" + ex.Message);
             Console.WriteLine(ex);
         }
+        finally
+        {
+            isConnecting = false;
+        }
 
     }
 
@@ -235,3 +224,4 @@
 
 
 }
+

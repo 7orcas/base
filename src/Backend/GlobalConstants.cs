@@ -103,5 +103,6 @@ namespace Backend
         public const int MfaRequiredEachLogin = 2;
         public const int MfaRequiredEachDay   = 3;
 
+
     }
 }

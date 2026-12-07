@@ -27,7 +27,7 @@ namespace Backend.App.HF.Trial.Ent
 
             Add(nameof(TrialDto.trialRunConfigDto.MaxTrials), "TrialMx")
                 .setMinValue(3)
-                .setMaxValue(100);
+                .setMaxValue(1000);
 
             Add(nameof(TrialDto.trialRunConfigDto.TrialFrequencyMS), "TrialFreq")
                 .setMinValue(500)

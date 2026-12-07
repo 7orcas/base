@@ -94,6 +94,10 @@ namespace Backend.App.HF.Trial
                 TrialGroupId = entity.TrialGroupId,
                 Status = entity.Status,
                 StatusDescription = GetStatusDescription(session, entity.Status),
+                Trials = entity.Trials,
+                Started = entity.Started,
+                Finished = entity.Finished,
+                Randomness = 0.5,
                 Code = entity.Code,
                 Description = entity.Description,
                 IsActive = entity.IsActive,
@@ -302,6 +306,17 @@ namespace Backend.App.HF.Trial
             return trial;
         }
 
+        public async Task<bool> CancelTrial(SessionEntHF session, TrialDto dto)
+        {
+            var trial = _memoryCache.Get<TrialEnt>(Key(dto.Id));
+
+            if (trial == null)
+                return false;
+
+            trial.Status = (int)GC.TrialStatus.Completed;
+            return true;
+        }
+
         private async Task RunTrial(SessionEntHF session, TrialEnt trial, TrialDto dto, IMemoryCache memoryCache)
         {
             var config = ((TrialEnc)trial.Encoding).TrialRunConfig;
@@ -309,8 +324,11 @@ namespace Backend.App.HF.Trial
 
             for (int i = 0; i <= config.MaxTrials; i++)
             {
+                if (trial.Status != (int)GC.TrialStatus.Running)
+                    break;
+
                 trial.Trials = i;
-                dto.Count = i;
+                dto.Trials = i;
 
                 await _hub.Clients.Group(hubGroup)
                     .SendAsync(GC.TrialProgressChanged, dto);

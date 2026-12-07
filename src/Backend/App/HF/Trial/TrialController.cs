@@ -241,5 +241,29 @@ namespace Backend.App.HF.Trial
             });
         }
 
+        [CrudAtt(GC.CrudCreate)]
+        [AuditListAtt(GC.CrudCreate)]
+        [HttpPost("canceltrial")]
+        public async Task<IActionResult> CancelTrial([FromBody] TrialDto dto)
+        {
+            var session = HttpContext.Items["session"] as SessionEntHF;
+            var result = await _trialService.CancelTrial(session, dto);
+
+            if (!result)
+            {
+                return Ok(new _ResponseDto
+                {
+                    Valid = false,
+                    ErrorMessage = session.GetLabel("TrialEr4", "Trial could not be canceled")
+                });
+            }
+
+            return Ok(new _ResponseDto
+            {
+                SuccessMessage = "Ok",
+                Result = dto
+            });
+        }
+
     }
 }

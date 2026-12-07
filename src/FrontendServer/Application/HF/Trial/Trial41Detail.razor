@@ -25,11 +25,11 @@
                             </MudExpansionPanel>
                         }
 
-                        <MudExpansionPanel Text=@GetLabel("ConfigG") Expanded="true">
+                        <MudExpansionPanel Text=@GetLabel("Trial") Expanded="true">
                             <TitleContent>
                                 <div class="expansion-title">
                                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                                        <Label Size="GC.TextSize.Normal" Key="ConfigG"></Label>
+                                            <Label Size="GC.TextSize.Normal" Key="Trial"></Label>
 
                                         <div style="display:flex; gap:12px; align-items:center; margin-right:10px;">
                                             <CheckboxField Width=GC.TextFieldWidth.TextShort
@@ -51,30 +51,78 @@
                                                 PageStatus=@PageStatus
                                                 MaxLength="@GetMaxLength(nameof(dto.Code))"
                                                 Required="@IsRequired(nameof(dto.Code))"
-                                                Immediate="true"
                                                 @bind-Value="@dto.Code"/>
-                                    
-
                                     
                                     <TextField Width=GC.TextFieldWidth.TextLong
                                                 LangCode="Desc"
                                                 PageStatus=@PageStatus
                                                 MaxLength="@GetMaxLength(nameof(dto.Description))"
                                                 Required="@IsRequired(nameof(dto.Description))"
-                                                Immediate="true"
                                                 @bind-Value="@dto.Description"/>
-                                    
 
-                                    <MudText>@dto.StatusDescription</MudText>
-                                    <MudText>@dto.Count</MudText>
+                                    <TextField Width=GC.TextFieldWidth.TextShort
+                                               LangCode="Status"
+                                               ReadOnly="true"
+                                               @bind-Value="@dto.StatusDescription" />
 
-                                   
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                  LangCode="Trials"
+                                                  ReadOnly="true"
+                                                  @bind-Value="@dto.Trials" />
 
-                                    <Version version=dto />
+                                    <DateTimeROField LangCode="TrailF"
+                                                     Width=GC.TextFieldWidth.TextShort
+                                                     DateTime="@dto.Finished" />
+
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                      LangCode="TrialRan"
+                                                      ReadOnly="true"
+                                                      @bind-Value="@dto.Randomness" />
+
                                 </div>
                             </ChildContent>
                         </MudExpansionPanel>
-                        
+
+                        <MudExpansionPanel Text=@GetLabel("TrialR") Expanded="@OpenResults(dto)">
+                            <TitleContent>
+                                <div class="expansion-title">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <Label Size="GC.TextSize.Normal" Key="TrialR"></Label>
+                                    </div>
+                                </div>
+                            </TitleContent>
+                            <ChildContent>
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                    LangCode="TrialRan"
+                                                    ReadOnly="true"
+                                                    @bind-Value="@dto.Randomness" />
+                                </div>
+                            </ChildContent>
+                        </MudExpansionPanel>
+
+                        <MudExpansionPanel Text=@GetLabel("TrialP") Expanded="false">
+                            <TitleContent>
+                                <div class="expansion-title">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <Label Size="GC.TextSize.Normal" Key="TrialP"></Label>
+                                    </div>
+                                </div>
+                            </TitleContent>
+                            <ChildContent>
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                    LangCode="TrialMx"
+                                                    ReadOnly = "true"
+                                                    @bind-Value="@dto.trialRunConfigDto.MaxTrials" />
+
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                    LangCode="TrialFreq"
+                                                    ReadOnly="true"
+                                                    @bind-Value="@dto.trialRunConfigDto.TrialFrequencyMS" />
+                                </div>
+                            </ChildContent>
+                        </MudExpansionPanel>
 
                     </MudExpansionPanels>
                 </td>
@@ -99,6 +147,8 @@
     [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
 
     private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
+
+    private bool OpenResults(TrialDto dto) => dto.Status == (int)GC.TrialStatus.Completed;
 
     protected override async Task OnInitializedAsync()
     {

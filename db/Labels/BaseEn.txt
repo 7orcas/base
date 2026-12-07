@@ -237,11 +237,18 @@ TextDO,Comma (OR)
 Unaccent,Accent Insensitive Search
 Diffs,Differences
 Group,Group
+Status,Status
 Trial,Trial
 Trials,Trials
+TrialN,New Trial
+TrialP,Trial Parameters
+TrialR,Trial Results
 TrialSb,Random Number Trials
 TrialSr,Trial Search
 TrialSt,Start a Trial
+TrialCn,Cancel the Trial
+TrailF,Finished
+TrailRan,Randomness
 TrialMx,Maximum number of trials
 TrialFreq,Trial Frequency (Milliseconds)
 TrialGrp,Trial Group
@@ -256,6 +263,7 @@ TrialSt4,Unknown
 TrialEr1,Trial not found
 TrialEr2,Trial did not start
 TrialEr3,Only one trial can be running at a time
+TrialEr4,Trial could not be cancelled
 Members,Members
 DebugM,Debug Mode
 DebugB,Debug Border

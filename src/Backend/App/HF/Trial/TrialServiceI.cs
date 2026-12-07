@@ -19,7 +19,7 @@ namespace Backend.App.HF.Trial
 
 
         Task<TrialEnt> StartTrial(SessionEntHF session, TrialDto dto);
-        
+        Task<bool> CancelTrial(SessionEntHF session, TrialDto dto);
 
     }
 }

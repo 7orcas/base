@@ -61,6 +61,7 @@ namespace Backend.App.HF.Base.Urls
                 Add(urls, "TrialDef", "Trial/def");
                 Add(urls, "TrialNew", "Trial/new");
                 Add(urls, "StartTrial", "Trial/starttrial");
+                Add(urls, "CancelTrial", "Trial/canceltrial");
             }
 
             if (session.IsUserPermission(GC.PerTrialGroup))

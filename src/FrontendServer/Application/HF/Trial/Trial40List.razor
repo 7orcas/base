@@ -1,0 +1,134 @@
+﻿@inherits BasePage
+@using MudBlazor
+@using GC = FrontendServer.GlobalConstants;
+@using FrontendServer.Base._Base;
+
+<div style="height:100%; display:flex; flex-direction:column; @GetDebugBorder("blue")">
+    <DebugInfo FileName="@ComponentName" />
+
+    <MudTable Style="@($"flex:1; min-height:0; table-layout:fixed; width:100%;")"
+              T="ListModel<TrialDto>"
+              Items="@List"
+              Filter="FilterCode"
+              Height="100%"
+              FixedHeader="true"
+              Hover="true"
+              Bordered="true"
+              Striped="true"
+              RowClassFunc="GetRowClass">
+        
+
+        <ColGroup>
+            <col style="width:2%;" />
+            <col style="width:49%;" />
+            <col style="width:49%;" />
+        </ColGroup>
+        <HeaderContent>
+            <MudTh></MudTh>
+            <MudTh>
+                <div style="display:flex; flex-direction:column;">
+                    <div style="display:flex; align-items:center;">
+                        <Label Key="Trial" />
+                        <MudIconButton Icon="@Icons.Material.Filled.FilterList"
+                                       Size="Size.Small"
+                                       Color="@(_showCodeFilter ? Color.Primary : Color.Default)"
+                                       OnClick="ToggleCodeFilter" />
+                    </div>
+                    @if (_showCodeFilter)
+                    {
+                        <MudTextField T="string"
+                                      @bind-Value="_codeFilter"
+                                      Immediate="true"
+                                      Placeholder="@GetLabel("FilterX")"
+                                      Margin="Margin.Dense"
+                                      Variant="Variant.Text" />
+                    }
+                </div>
+            </MudTh>
+            <MudTh><Label Key="TrailF" /></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd Style="padding:0px; border-right: none;"
+                   @key="context.Id"
+                   DataLabel="Error"
+                   Class="@GetListColumnErrorClass(context)"
+                   @onclick="() => OnItemSelected.InvokeAsync(context)">
+                @GetListSelectRowPointer(context.IsSelected)
+            </MudTd>
+            <MudTd DataLabel="Trial"
+                   Class="@GetListRowClass(context)"
+                   @onclick="() => OnItemSelected.InvokeAsync(context)">
+                @GetCode(context)
+            </MudTd>
+            <MudTd DataLabel="TrailF"
+                   @onclick="() => OnItemSelected.InvokeAsync(context)">
+                @GetFinished(context)
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+
+</div>
+@code {
+    [Parameter] public List<ListModel<TrialDto>> List { get; set; } = new List<ListModel<TrialDto>>();
+    [Parameter] public EventCallback<ListModel<TrialDto>> OnItemSelected { get; set; }
+    [Parameter] public EventCallback<MudTable<ListModel<TrialDto>>> TableRefChanged { get; set; }
+
+    //private MudTable<ListModel<TrialDto>> _tableRef;
+    private bool _showCodeFilter;
+    private string _codeFilter = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+    }
+
+    private string GetCode(ListModel<TrialDto> item)
+    {
+        var code = item.Code;
+
+        if (item.IsValidationError())
+            code += " (" + GetLabel("Error") + ")";
+
+        else if (item.IsValidationWarning())
+            code += " (" + GetLabel("Warning") + ")";
+
+        return code;
+    }
+
+    private string GetFinished(ListModel<TrialDto> item)
+    {
+        var dto = item.dto;
+        if (dto.Status == (int)GC.TrialStatus.Pending ||
+            dto.Status == (int)GC.TrialStatus.Running)
+            return dto.StatusDescription;
+        
+        var finished = item.dto.Finished;
+        return finished?.ToString(GC.Date_Format_ddMMMyy) ?? "";
+    }
+
+    private string GetRowClass(ListModel<TrialDto> item, int index)
+    {
+        if (item.IsValidationError())
+            return "error-row" + GetLightDarkClassSuffix();
+
+        else if (item.IsValidationWarning())
+            return "warning-row" + GetLightDarkClassSuffix();
+
+        return string.Empty;
+    }
+
+    private void ToggleCodeFilter()
+    {
+        _showCodeFilter = !_showCodeFilter;
+    }
+
+    private bool FilterCode(ListModel<TrialDto> item)
+    {
+        if (string.IsNullOrWhiteSpace(_codeFilter))
+            return true;
+
+        return item.Code?.Contains(
+            _codeFilter,
+            StringComparison.OrdinalIgnoreCase) == true;
+    }
+
+}

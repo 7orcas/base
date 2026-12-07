@@ -110,7 +110,14 @@ namespace Backend.Base.Config
 
             //Is there a cached version of the config for this user?
             var configDto = await _userCacheService.GetCache<ConfigDto>(session, GetUserCacheKey(org.Nr));
+
+            //Service defaults
+            var consoleDebug = configDto == null && session.IsService;
+
             configDto ??= ConfigDto.CreateEmpty();
+
+            configDto.User.IsDebugConsole = consoleDebug;
+            
 
             var langCodeCurrent = session.LangCodeCurrent;
             if (!string.IsNullOrEmpty(configDto.Label.LangCode))

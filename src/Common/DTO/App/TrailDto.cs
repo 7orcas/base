@@ -6,9 +6,11 @@ namespace Common.DTO.App
         public long TrialGroupId { get; set; }
         public int Status { get; set; }
         public string StatusDescription { get; set; }
-        public int Count { get; set; }
-
-     
+        public int Trials { get; set; }
+        public double Randomness { get; set; }
+        public DateTimeOffset? Started { get; set; }
+        public DateTimeOffset? Finished { get; set; }
+        
         public TrialRunConfigDto trialRunConfigDto { get; set; } 
     }
 
