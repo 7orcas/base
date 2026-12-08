@@ -7,5 +7,7 @@
         public int Ones { get; set; }
         public int Zeros { get; set; }
         public DateTimeOffset Updated { get; set; }
+        
+        public TrialEnt Trial { get; set; }
     }
 }

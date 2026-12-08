@@ -20,7 +20,7 @@ namespace BackendTest.Base.Audit
             //Assert.AreEqual(dto.StatusCode, 200);
 
             //var list = dto.Result as List<AuditDto>;
-            //Assert.IsTrue(list.Trials > 0);
+            //Assert.IsTrue(list.TrialCount > 0);
         }
 
     }

@@ -89,7 +89,7 @@ namespace Backend.App.HF.Trial
         }
 
         /// <summary>
-        /// Get Trials dtos 
+        /// Get TrialCount dtos 
         /// </summary>
         /// <param name="search"></param>
         /// <returns></returns>
@@ -132,7 +132,7 @@ namespace Backend.App.HF.Trial
         }
 
         /// <summary>
-        /// Update Trials
+        /// Update TrialCount
         /// </summary>
         /// <returns></returns>
         [CrudAtt(GC.CrudUpdate)]

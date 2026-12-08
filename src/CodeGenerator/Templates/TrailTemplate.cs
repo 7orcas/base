@@ -15,9 +15,9 @@ namespace CodeGenerator.Templates
             "namespace Backend.CodeTemplate.Generic", "namespace Backend.App.HF.Trial",
             "base.zcodetemplate", "hf.trial",
             "entity.ToTable(\"zcodetemplate\", \"base\")", "entity.ToTable(\"trial\", \"hf\")",
-            "CodeTemplateTitle", "Trials",
+            "CodeTemplateTitle", "TrialCount",
             "CodeTemplateSub", "TrialSb",
-            "CodeTemplates", "Trials",
+            "CodeTemplates", "TrialCount",
             "CodeTemplate", "Trial",
             "codeTemplate", "trial",
             "codetemplates", "trials",
@@ -39,7 +39,7 @@ namespace CodeGenerator.Templates
             Route = "trials";
             PageCode = "tra001";
             MenuItem = "Trial";
-            MenuItemLangKey = "Trials";
+            MenuItemLangKey = "TrialCount";
         }
 
         public override BaseTemplate ConfigureTemplate()

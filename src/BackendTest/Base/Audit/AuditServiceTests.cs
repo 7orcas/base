@@ -52,7 +52,7 @@ namespace BackendTest.Base.Audit
         public async Task GetAudits()
         {
             //var list = await service.GetEvents(session);
-            //Assert.IsTrue(list.Trials > 0);
+            //Assert.IsTrue(list.TrialCount > 0);
         }
     }
 }

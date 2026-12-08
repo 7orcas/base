@@ -5,13 +5,14 @@ using GC = Backend.App.HF.GlobalConstantsHF;
 namespace Backend.App.HF.Trial
 {
     /// <summary>
-    /// Manage loading and processing trials
+    /// Manage starting and loading trials
     /// </summary>
     /// <author>John Stewart</author>
     /// <created>Nov 2026</created>
     /// <license>**Licence**</license>
     public class TrialService: BaseService, TrialServiceI
     {
+        private readonly TrialRunServiceI _trialRunService;
         private readonly TrialRepoI _trialRepo;
         private readonly IMemoryCache _memoryCache;
         private readonly IHubContext<TrialHub> _hub;
@@ -19,12 +20,14 @@ namespace Backend.App.HF.Trial
 
         public TrialService(IServiceProvider serviceProvider,
             IMemoryCache memoryCache,
+            TrialRunServiceI trialRunService,
             TrialRepoI trialRepo,
             IHubContext<TrialHub> hub,
             IServiceScopeFactory scopeFactory) 
             : base(serviceProvider) 
         { 
             _trialRepo = trialRepo;
+            _trialRunService = trialRunService;
             _hub = hub;
             _memoryCache = memoryCache;
             _scopeFactory = scopeFactory;
@@ -93,8 +96,8 @@ namespace Backend.App.HF.Trial
                 Id = entity.Id,
                 TrialGroupId = entity.TrialGroupId,
                 Status = entity.Status,
-                StatusDescription = GetStatusDescription(session, entity.Status),
-                Trials = entity.Trials,
+                StatusDescription = TrialUtil.GetStatusDescription(session, entity.Status),
+                Trials = entity.TrialCount,
                 Started = entity.Started,
                 Finished = entity.Finished,
                 Randomness = 0.5,
@@ -104,18 +107,6 @@ namespace Backend.App.HF.Trial
                 Version = entity.Version,
                 Updated = entity.Updated,
                 trialRunConfigDto = trialRunConfigDto
-            };
-        }
-
-        private string GetStatusDescription(SessionEntHF session, int status)
-        {
-            return status switch
-            {
-                0 => session.GetLabel("TrialSt" + status, "Pending"),
-                1 => session.GetLabel("TrialSt" + status, "Running"),
-                2 => session.GetLabel("TrialSt" + status, "Completed"),
-                3 => session.GetLabel("TrialSt" + status, "Failed"),
-                _ => session.GetLabel("TrialSt" + status, "Unknown")
             };
         }
 
@@ -289,7 +280,7 @@ namespace Backend.App.HF.Trial
                 IsActive = true,
                 Status = (int)GC.TrialStatus.Running,
                 Started = DateTime.UtcNow,
-                Trials = 0,
+                TrialCount = 0,
                 Encoding = encode
             };
 
@@ -298,17 +289,17 @@ namespace Backend.App.HF.Trial
 
             await _trialRepo.UpdateStatus(session, trial.Id, trial.Status);
             dto.Status = trial.Status;
-            dto.StatusDescription = GetStatusDescription(session, trial.Status);
+            dto.StatusDescription = TrialUtil.GetStatusDescription(session, trial.Status);
 
-            _ = Task.Run(() => RunTrial(session, trial, dto, _memoryCache));
+            _ = Task.Run(() => _trialRunService.RunTrial(session, trial, dto));
 
-            _memoryCache.Set(Key(trial.Id), trial);
+            _memoryCache.Set(TrialUtil.CacheKey(trial.Id), trial);
             return trial;
         }
 
         public async Task<bool> CancelTrial(SessionEntHF session, TrialDto dto)
         {
-            var trial = _memoryCache.Get<TrialEnt>(Key(dto.Id));
+            var trial = _memoryCache.Get<TrialEnt>(TrialUtil.CacheKey(dto.Id));
 
             if (trial == null)
                 return false;
@@ -317,46 +308,6 @@ namespace Backend.App.HF.Trial
             return true;
         }
 
-        private async Task RunTrial(SessionEntHF session, TrialEnt trial, TrialDto dto, IMemoryCache memoryCache)
-        {
-            var config = ((TrialEnc)trial.Encoding).TrialRunConfig;
-            var hubGroup = trial.TrialGroupId.ToString();
-
-            for (int i = 0; i <= config.MaxTrials; i++)
-            {
-                if (trial.Status != (int)GC.TrialStatus.Running)
-                    break;
-
-                trial.Trials = i;
-                dto.Trials = i;
-
-                await _hub.Clients.Group(hubGroup)
-                    .SendAsync(GC.TrialProgressChanged, dto);
-
-                await Task.Delay(config.TrialFrequencyMS);
-            }
-                        
-            using var scope = _scopeFactory.CreateScope();
-            var trialRepo = scope.ServiceProvider.GetRequiredService<TrialRepoI>();
-            var trialX = await trialRepo.GetById(trial.Id);
-            trialX.Status = (int)GC.TrialStatus.Completed;
-            trialX.Finished = DateTime.UtcNow;
-            trialX.Trials = trial.Trials;
-
-            await trialRepo.Update(session, trialX);
-            memoryCache.Remove(Key(trialX.Id));
-
-            dto.Status = trialX.Status;
-            dto.StatusDescription = GetStatusDescription(session, trialX.Status);
-            await _hub.Clients.Group(hubGroup)
-                    .SendAsync(GC.TrialProgressChanged, dto);
-        }
-
-
-        private string Key(long id)
-        {
-            return GC.CacheKeyTrialPrefix + id;
-        }
 
     }
 }

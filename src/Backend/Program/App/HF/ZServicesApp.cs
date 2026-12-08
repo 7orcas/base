@@ -16,6 +16,7 @@ namespace Backend.Program.App.HF
 
             builder.Services.AddScoped<TrialServiceI, TrialService>();
             builder.Services.AddScoped<TrialGroupServiceI, TrialGroupService>();
+            builder.Services.AddScoped<TrialRunServiceI, TrialRunService>();
             //INSERT_GENERATED_CODE_HERE
         }
     }

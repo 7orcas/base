@@ -19,11 +19,13 @@ namespace Backend.App.HF.Trial.Ent
         public int Status { get; set; }
         public DateTimeOffset? Started { get; set; }
         public DateTimeOffset? Finished { get; set; }
-        public int Trials { get; set; }
+        public int TrialCount { get; set; }
+
+        public ICollection<TrialData> Trials { get; set; } = new List<TrialData>();
+
 
         [NotMapped]
         public TrialEnc Encoding { get; set; }
-
 
         public override void Decode()
         {
