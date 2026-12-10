@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Memory;
+using System.Runtime.Intrinsics.Arm;
 using GC = Backend.App.HF.GlobalConstantsHF;
 
 namespace Backend.App.HF.Trial
@@ -35,19 +36,38 @@ namespace Backend.App.HF.Trial
         {
             var config = ((TrialEnc)trial.Encoding).TrialRunConfig;
             var hubGroup = trial.TrialGroupId.ToString();
-            BitStatisticsService _stats = new();
 
+            object _lock = new();
             for (int i = 0; i <= config.MaxTrials; i++)
             {
                 if (trial.Status != (int)GC.TrialStatus.Running)
                     break;
 
-                for (int j = 0; j <= 100; j++)
-                    _stats.RecordBit(Random.Shared.Next(2));
+                var dataPoint = new TrialData
+                {
+                    TrialId = trial.Id,
+                    Timestamp = DateTimeOffset.UtcNow,
+                    Results = "",
+                    Ones = 0,
+                    Zeros = 0
+                };
+                trial.Trials.Add(dataPoint);
 
-                _stats.CloseCurrentBucket();
+                for (int j = 0; j <= config.NumberFlipsPerTrial; j++)
+                {
+                    lock (_lock)
+                    {
+                        var t = Random.Shared.Next(2);
+                        dataPoint.Results += t.ToString();
+                        if (t == 1)
+                            dataPoint.Ones++;
+                        else
+                            dataPoint.Zeros++;
+                    }
+                }
+
                 trial.TrialCount = i;
-                dto.Trials = i;
+                dto.TrialCount = i;
 
                 await _hub.Clients.Group(hubGroup)
                     .SendAsync(GC.TrialProgressChanged, dto);
@@ -61,7 +81,8 @@ namespace Backend.App.HF.Trial
             trialX.Status = (int)GC.TrialStatus.Completed;
             trialX.Finished = DateTime.UtcNow;
             trialX.TrialCount = trial.TrialCount;
-            trialX.Trials = _stats.GetHistory();
+            trialX.Trials = trial.Trials;
+            CalculateStatistics(trialX);
 
             await trialRepo.Update(session, trialX);
 
@@ -73,49 +94,91 @@ namespace Backend.App.HF.Trial
                     .SendAsync(GC.TrialProgressChanged, dto);
         }
 
-    }
-
-    public class BitStatisticsService
-    {
-        private readonly object _lock = new();
-
-        private TrialData _currentBucket = new()
+        private void CalculateStatistics(TrialEnt trial)
         {
-            Updated = DateTimeOffset.UtcNow
-        };
+            var totalOnes = 0;
+            var totalZeros = 0;
 
-        private readonly List<TrialData> _history = new();
-
-        public void RecordBit(int bit)
-        {
-            lock (_lock)
+            foreach(var dp in trial.Trials)
             {
-                if (bit == 1)
-                    _currentBucket.Ones++;
-                else
-                    _currentBucket.Zeros++;
+                totalOnes += dp.Ones;
+                totalZeros += dp.Zeros;
+                dp.PercentageOfOnes = CalculatePercentageOfOnes(dp.Ones, dp.Zeros);
+                dp.ZScore = CalculateZScore(dp.Ones, dp.Zeros);
             }
+
+            trial.PercentageOfOnes = CalculatePercentageOfOnes(totalOnes, totalZeros);
+            trial.ZScore = CalculateZScore(totalOnes, totalZeros);
         }
 
-        public void CloseCurrentBucket()
+        private double CalculatePercentageOfOnes(int ones, int zeros)
         {
-            lock (_lock)
-            {
-                _history.Add(_currentBucket);
+            int n = ones + zeros;
+            if (n == 0)
+                return 0;
 
-                _currentBucket = new TrialData
-                {
-                    Updated = DateTimeOffset.UtcNow
-                };
-            }
+            return n > 0 ? ((double)ones / n) * 100 : 0;
         }
 
-        public List<TrialData> GetHistory()
+        private double CalculateZScore(int ones, int zeros)
         {
-            lock (_lock)
-            {
-                return _history.ToList();
-            }
+            int n = ones + zeros;
+            if (n == 0)
+                return 0;
+
+            double percentage = (double)ones / n;
+            double standardError = 0.5 / Math.Sqrt(n);
+            return (percentage - 0.5) / standardError;
         }
+
+        //??? what does this mean?
+        public static (double ZScore, bool IsSignificant) RunsTest(List<int> values)
+        {
+            if (values == null || values.Count < 2)
+                return (0, false);
+
+            if (values.Any(v => v != 0 && v != 1))
+                throw new ArgumentException("Values must be 0 or 1.");
+
+            int n1 = values.Count(v => v == 1);
+            int n0 = values.Count - n1;
+
+            if (n0 == 0 || n1 == 0)
+                return (0, true);
+
+            // Count runs
+            int runs = 1;
+
+            for (int i = 1; i < values.Count; i++)
+            {
+                if (values[i] != values[i - 1])
+                    runs++;
+            }
+
+            double n = values.Count;
+
+            // Expected number of runs
+            double expectedRuns = 1.0 + (2.0 * n0 * n1) / n;
+
+            // Variance of runs
+            double variance =
+                (2.0 * n0 * n1 *
+                (2.0 * n0 * n1 - n)) /
+                (n * n * (n - 1.0));
+
+            if (variance <= 0)
+                return (0, false);
+
+            // Calculate Z-score
+            double zScore =
+                (runs - expectedRuns) / Math.Sqrt(variance);
+
+            // 95% confidence, two-tailed test
+            bool significant = Math.Abs(zScore) >= 1.96;
+
+            return (zScore, significant);
+        }
+
+
     }
 }

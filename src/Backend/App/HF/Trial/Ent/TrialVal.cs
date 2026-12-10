@@ -33,6 +33,10 @@ namespace Backend.App.HF.Trial.Ent
                 .setMinValue(500)
                 .setMaxValue(10000);
 
+            Add(nameof(TrialDto.trialRunConfigDto.NumberFlipsPerTrial), "TrialFlp")
+                .setMinValue(1)
+                .setMaxValue(200);
+
         }
 
         protected override async Task<bool> IsUniqueOrg(TrialDto dto, string name, object value)

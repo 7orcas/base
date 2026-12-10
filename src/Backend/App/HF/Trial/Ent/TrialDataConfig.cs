@@ -11,9 +11,12 @@ namespace Backend.Base.User.Ent
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(x => x.TrialId).HasColumnName("trialid");
+            entity.Property(e => e.Results).HasColumnName("results");
             entity.Property(x => x.Ones).HasColumnName("ones");
             entity.Property(x => x.Zeros).HasColumnName("zeros");
-            entity.Property(x => x.Updated).HasColumnName("updated");
+            entity.Property(e => e.PercentageOfOnes).HasColumnName("pones");
+            entity.Property(e => e.ZScore).HasColumnName("zscore");
+            entity.Property(x => x.Timestamp).HasColumnName("timestamp");
         }
     }
 }

@@ -16,6 +16,16 @@
               ValueExpression="() => Dto.MaxTrials" />
 
 <NumericField Width=GC.TextFieldWidth.TextShort
+              LangCode="TrialFlp"
+              ReadOnly="@(!IsEditActive)"
+              PageStatus=@PageStatus
+              Required="@IsRequired(nameof(TrialRunConfigDto.NumberFlipsPerTrial))"
+              Immediate="true"
+              Value="@Dto.NumberFlipsPerTrial"
+              ValueChanged="@((int val) => Dto.NumberFlipsPerTrial = val)"
+              ValueExpression="() => Dto.NumberFlipsPerTrial" />
+
+<NumericField Width=GC.TextFieldWidth.TextShort
               LangCode="TrialFreq"
               ReadOnly="@(!IsEditActive)"
               PageStatus=@PageStatus

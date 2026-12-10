@@ -35,7 +35,7 @@ namespace Backend.App.HF.Trial
             var includeCode = !string.IsNullOrWhiteSpace(search.Code);
 
             var sql = "SELECT DISTINCT r.id, r.status, r.code, r.descr AS Description, r.updated, r.version, r.isactive," +
-                            "r.started, r.finished, r.trials, r.encoded " +
+                            "r.started, r.finished, r.trialcount, r.encoded " +
                        "FROM hf.trial AS r " +
                        "WHERE r.trialgroupid = @TrailGroupId ";
 
@@ -88,8 +88,9 @@ namespace Backend.App.HF.Trial
         {
             try
             {
-                var trial = await _context.Trials 
-                    .FirstOrDefaultAsync(x => x.Id == trialId);
+                var trial = await _context.Trials
+                    .Include(r => r.Trials)
+                    .FirstOrDefaultAsync(r => r.Id == trialId);
                 trial.Decode();
                 return trial;
             }

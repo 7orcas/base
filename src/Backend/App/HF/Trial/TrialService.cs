@@ -86,10 +86,22 @@ namespace Backend.App.HF.Trial
                 trialRunConfigDto = new TrialRunConfigDto
                 {
                     MaxTrials = trialRunConfig.MaxTrials,
-                    TrialFrequencyMS = trialRunConfig.TrialFrequencyMS
+                    TrialFrequencyMS = trialRunConfig.TrialFrequencyMS,
+                    NumberFlipsPerTrial = trialRunConfig.NumberFlipsPerTrial
                 };
             }
             catch { }
+
+            var trialDataPoints = new List<TrialDataPointDto>();
+            foreach (var dp in entity.Trials)
+            {
+                trialDataPoints.Add(new TrialDataPointDto
+                {
+                    PercentageOfOnes = dp.PercentageOfOnes,
+                    ZScore = dp.ZScore,
+                    Timestamp = dp.Timestamp
+                });
+            }
 
             return new TrialDto
             {
@@ -97,15 +109,17 @@ namespace Backend.App.HF.Trial
                 TrialGroupId = entity.TrialGroupId,
                 Status = entity.Status,
                 StatusDescription = TrialUtil.GetStatusDescription(session, entity.Status),
-                Trials = entity.TrialCount,
+                TrialCount = entity.TrialCount,
                 Started = entity.Started,
                 Finished = entity.Finished,
-                Randomness = 0.5,
+                PercentageOfOnes = entity.PercentageOfOnes,
+                ZScore = entity.ZScore,
                 Code = entity.Code,
                 Description = entity.Description,
                 IsActive = entity.IsActive,
                 Version = entity.Version,
                 Updated = entity.Updated,
+                trialDataPoints = trialDataPoints,
                 trialRunConfigDto = trialRunConfigDto
             };
         }
@@ -228,12 +242,13 @@ namespace Backend.App.HF.Trial
             var org = session.Org as OrgEntHF;
             var enc = org.Encoding;
             var encHf = (OrgEncHF)enc;
-            var trialConfig = encHf.TrialConfig;
+            var orgConfig = encHf.TrialConfig;
 
             var trialRunConfig = new TrialRunConfig
             {
-                MaxTrials = trialConfig.MaxTrials,
-                TrialFrequencyMS = trialConfig.TrialFrequencyMS
+                MaxTrials = orgConfig.MaxTrials,
+                TrialFrequencyMS = orgConfig.TrialFrequencyMS,
+                NumberFlipsPerTrial = orgConfig.NumberFlipsPerTrial
             };
             var encode = new TrialEnc
             {
@@ -264,7 +279,8 @@ namespace Backend.App.HF.Trial
             var trialRunConfig = new TrialRunConfig
             {
                 MaxTrials = configDto.MaxTrials,
-                TrialFrequencyMS = configDto.TrialFrequencyMS
+                TrialFrequencyMS = configDto.TrialFrequencyMS,
+                NumberFlipsPerTrial = configDto.NumberFlipsPerTrial
             };
             var encode = new TrialEnc
             {

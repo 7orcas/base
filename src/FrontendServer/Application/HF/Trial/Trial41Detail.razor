@@ -68,16 +68,11 @@
                                     <NumericField Width=GC.TextFieldWidth.TextShort
                                                   LangCode="Trials"
                                                   ReadOnly="true"
-                                                  @bind-Value="@dto.Trials" />
+                                                  @bind-Value="@dto.TrialCount" />
 
                                     <DateTimeROField LangCode="TrailF"
                                                      Width=GC.TextFieldWidth.TextShort
                                                      DateTime="@dto.Finished" />
-
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
-                                                      LangCode="TrialRan"
-                                                      ReadOnly="true"
-                                                      @bind-Value="@dto.Randomness" />
 
                                 </div>
                             </ChildContent>
@@ -94,9 +89,26 @@
                             <ChildContent>
                                 <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                                     <NumericField Width=GC.TextFieldWidth.TextShort
-                                                    LangCode="TrialRan"
-                                                    ReadOnly="true"
-                                                    @bind-Value="@dto.Randomness" />
+                                                  LangCode="TrialRc"
+                                                  ReadOnly="true"
+                                                  @bind-Value="@dto.TrialCount" />
+
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                  LangCode="TrialRp"
+                                                  ReadOnly="true"
+                                                  @bind-Value="@dto.PercentageOfOnes" />
+
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                  LangCode="TrialRz"
+                                                  ReadOnly="true"
+                                                  @bind-Value="@dto.ZScore" />
+
+                                    <MudChart ChartType="ChartType.Line"
+                                                ChartSeries="@chartSeries"
+                                                XAxisLabels="@xAxisLabels"
+                                                Width="100%"
+                                                Height="350px" />
+
                                 </div>
                             </ChildContent>
                         </MudExpansionPanel>
@@ -115,6 +127,11 @@
                                                     LangCode="TrialMx"
                                                     ReadOnly = "true"
                                                     @bind-Value="@dto.trialRunConfigDto.MaxTrials" />
+
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                      LangCode="TrialFlp"
+                                                      ReadOnly="true"
+                                                      @bind-Value="@dto.trialRunConfigDto.NumberFlipsPerTrial" />
 
                                     <NumericField Width=GC.TextFieldWidth.TextShort
                                                     LangCode="TrialFreq"
@@ -146,6 +163,9 @@
     [Parameter] public PageStatus ParentStatus { get; set; }
     [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
 
+    private List<ChartSeries> chartSeries = new();
+    private string[] xAxisLabels = Array.Empty<string>();
+
     private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
 
     private bool OpenResults(TrialDto dto) => dto.Status == (int)GC.TrialStatus.Completed;
@@ -154,5 +174,30 @@
     {
     }
 
+    protected override void OnParametersSet()
+    {
+        if (Selections.Count == 0 || Selections[0].dto.trialDataPoints == null)
+        {
+            return;
+        }
+
+
+        var points = Selections[0].dto.trialDataPoints
+            .OrderBy(x => x.Timestamp)
+            .ToList();
+
+        xAxisLabels = points
+            .Select(x => x.Timestamp?.ToLocalTime().ToString("HH:mm:ss") ?? "")
+            .ToArray();
+
+        chartSeries = new List<ChartSeries>
+        {
+            new ChartSeries
+            {
+                Name = "Ones %",
+                Data = points.Select(x => x.PercentageOfOnes).ToArray()
+            }
+        };
+    }
 
 }

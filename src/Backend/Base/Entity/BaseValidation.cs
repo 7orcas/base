@@ -84,10 +84,21 @@ namespace Backend.Base.Entity
         //If not unique the validation name should be the full path to the property, e.g. "trialRunConfigDto.MaxTrials"
         private static PropertyInfo? GetNestedProperty(Type type, string propertyName)
         {
+
+            // Handle collections
+            if (type.IsGenericType &&
+                typeof(System.Collections.IEnumerable).IsAssignableFrom(type))
+            {
+                var elementType = type.GetGenericArguments()[0];
+                return GetNestedProperty(elementType, propertyName);
+            }
+
+            // Direct match
             var prop = type.GetProperty(propertyName);
             if (prop != null)
                 return prop;
 
+            // Search child objects
             foreach (var p in type.GetProperties())
             {
                 if (p.PropertyType.IsClass &&
@@ -106,6 +117,20 @@ namespace Backend.Base.Entity
         {
             if (obj == null)
                 return null;
+
+            // Handle collections
+            if (obj is System.Collections.IEnumerable collection && obj is not string)
+            {
+                foreach (var item in collection)
+                {
+                    var value = GetNestedValue(item, propertyName);
+
+                    if (value != null)
+                        return value;
+                }
+
+                return null;
+            }
 
             // Direct match
             var property = obj.GetType().GetProperty(propertyName);

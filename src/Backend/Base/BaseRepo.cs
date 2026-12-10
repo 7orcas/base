@@ -40,7 +40,7 @@ namespace Backend.Base
 
         public static async Task<VersionInfo> GetVersion(long id, string table, string field)
         {
-            var sql = "SELECT Version, Updated "
+            var sql = "SELECT Version, Timestamp "
                     + "FROM " + table + " "
                     + "WHERE " + field + " = @Id";
             try

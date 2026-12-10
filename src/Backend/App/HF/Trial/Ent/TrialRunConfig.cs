@@ -7,5 +7,8 @@
 
         /// Trial frequency in milliseconds, default is 1000ms (1 second)
         public int TrialFrequencyMS { get; set; } = 1000;
+
+        /// Default number of flips (random generation) per trial
+        public int NumberFlipsPerTrial { get; set; } = 200;
     }
 }

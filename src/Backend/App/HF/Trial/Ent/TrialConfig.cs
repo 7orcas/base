@@ -11,7 +11,11 @@ public class TrialConfig : IEntityTypeConfiguration<TrialEnt>
         entity.Property(e => e.Status).HasColumnName("status");
         entity.Property(e => e.Started).HasColumnName("started");
         entity.Property(e => e.Finished).HasColumnName("finished");
-        entity.Property(e => e.TrialCount).HasColumnName("trials");
+        entity.Property(e => e.TrialCount).HasColumnName("trialcount");
+        entity.Property(e => e.Ones).HasColumnName("ones");
+        entity.Property(e => e.Zeros).HasColumnName("zeros");
+        entity.Property(e => e.PercentageOfOnes).HasColumnName("pones");
+        entity.Property(e => e.ZScore).HasColumnName("zscore");
         entity.Property(e => e.OrgNr).HasColumnName("orgnr");
         entity.Property(e => e.Code).HasColumnName("code");
         entity.Property(e => e.Description).HasColumnName("descr");

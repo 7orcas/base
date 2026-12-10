@@ -6,11 +6,16 @@ namespace Common.DTO.App
         public long TrialGroupId { get; set; }
         public int Status { get; set; }
         public string StatusDescription { get; set; }
-        public int Trials { get; set; }
-        public double Randomness { get; set; }
         public DateTimeOffset? Started { get; set; }
         public DateTimeOffset? Finished { get; set; }
-        
+
+        public int TrialCount { get; set; }
+        public double PercentageOfOnes { get; set; }
+        public double ZScore { get; set; }
+
+
+        public List<TrialDataPointDto> trialDataPoints { get; set; } 
+
         public TrialRunConfigDto trialRunConfigDto { get; set; } 
     }
 
@@ -21,6 +26,18 @@ namespace Common.DTO.App
 
         /// Trial frequency in milliseconds
         public int TrialFrequencyMS { get; set; } = 1000;
+
+        /// Default number of flips (random generation) per trial
+        public int NumberFlipsPerTrial { get; set; } = 200;
+    }
+
+    public class TrialDataPointDto
+    {
+        public double PercentageOfOnes { get; set; }
+        public double ZScore { get; set; }
+
+        /// Trial frequency in milliseconds
+        public DateTimeOffset? Timestamp { get; set; }
     }
 
 }

@@ -19,10 +19,14 @@ namespace Backend.App.HF.Trial.Ent
         public int Status { get; set; }
         public DateTimeOffset? Started { get; set; }
         public DateTimeOffset? Finished { get; set; }
+
         public int TrialCount { get; set; }
+        public int Ones { get; set; }
+        public int Zeros { get; set; }
+        public double PercentageOfOnes { get; set; }
+        public double ZScore { get; set; }
 
         public ICollection<TrialData> Trials { get; set; } = new List<TrialData>();
-
 
         [NotMapped]
         public TrialEnc Encoding { get; set; }

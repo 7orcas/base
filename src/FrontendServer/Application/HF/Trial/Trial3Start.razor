@@ -50,6 +50,13 @@
                                 @bind-Value="@trialDto.trialRunConfigDto.MaxTrials" />
 
                 <NumericField Width=GC.TextFieldWidth.TextShort
+                              LangCode="TrialFlp"
+                              PageStatus=@ParentStatus
+                              Required="@IsRequired(nameof(TrialRunConfigDto.NumberFlipsPerTrial))"
+                              Immediate="true"
+                              @bind-Value="@trialDto.trialRunConfigDto.NumberFlipsPerTrial" />
+
+                <NumericField Width=GC.TextFieldWidth.TextShort
                                 LangCode="TrialFreq"
                                 PageStatus=@ParentStatus
                                 Required="@IsRequired(nameof(TrialRunConfigDto.TrialFrequencyMS))"
@@ -72,7 +79,7 @@
             {
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
                     <MudText>@trialDto.StatusDescription</MudText>
-                    <MudText>@trialDto.Trials</MudText>
+                    <MudText>@trialDto.TrialCount</MudText>
 
                 </div>
             }

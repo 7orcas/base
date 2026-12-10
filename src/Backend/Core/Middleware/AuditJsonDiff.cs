@@ -14,7 +14,7 @@ namespace Backend.Core.Middleware
         private static readonly HashSet<string> IgnoreFields =
                 [
                     "Version",
-                    "Updated",
+                    "Timestamp",
                     "Permissions"
                 ];
 
