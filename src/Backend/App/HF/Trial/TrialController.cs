@@ -122,7 +122,7 @@ namespace Backend.App.HF.Trial
         {
             var session = HttpContext.Items["session"] as SessionEntHF;
             var entity = await _trialService.GetTrialById(id);
-            var dto = _trialService.Populate(session, entity);
+            var dto = _trialService.Populate(session, entity, true);
 
             return Ok(new _ResponseDto
             {

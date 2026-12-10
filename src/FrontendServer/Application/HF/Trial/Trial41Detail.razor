@@ -59,6 +59,8 @@
                                                 MaxLength="@GetMaxLength(nameof(dto.Description))"
                                                 Required="@IsRequired(nameof(dto.Description))"
                                                 @bind-Value="@dto.Description"/>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
 
                                     <TextField Width=GC.TextFieldWidth.TextShort
                                                LangCode="Status"
@@ -70,9 +72,14 @@
                                                   ReadOnly="true"
                                                   @bind-Value="@dto.TrialCount" />
 
+                                    <DateTimeROField LangCode="TrailSd"
+                                                     Width=GC.TextFieldWidth.TextShort
+                                                     DateTime="@dto.Started" />
+
                                     <DateTimeROField LangCode="TrailF"
                                                      Width=GC.TextFieldWidth.TextShort
                                                      DateTime="@dto.Finished" />
+
 
                                 </div>
                             </ChildContent>
@@ -87,7 +94,7 @@
                                 </div>
                             </TitleContent>
                             <ChildContent>
-                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                <div style="display:flex; flex-wrap:wrap; gap:10px; width:100%; min-width:0;">
                                     <TextField Width=GC.TextFieldWidth.TextShort
                                                   LangCode="TrialRc"
                                                   ReadOnly="true"
@@ -96,19 +103,29 @@
                                     <TextField Width=GC.TextFieldWidth.TextShort
                                                   LangCode="TrialRp"
                                                   ReadOnly="true"
-                                                   Value="@GetPercentage(dto.PercentageOfOnes)" />
+                                                  Value="@FormatPercentage(dto.PercentageOfOnes)" />
 
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                    <TextField Width=GC.TextFieldWidth.TextShort
                                                   LangCode="TrialRz"
                                                   ReadOnly="true"
-                                                  @bind-Value="@dto.ZScore" />
+                                                  Value="@FormatZScore(dto.ZScore)" />
 
-                                    <MudChart ChartType="ChartType.Line"
-                                                ChartSeries="@chartSeries"
-                                                XAxisLabels="@xAxisLabels"
-                                                Width="100%"
-                                                Height="350px" />
-
+                                    <div class="chart-container">
+                                        <MudChart ChartType="ChartType.Line"
+                                                    ChartSeries="@onesSeries"
+                                                    XAxisLabels="@xAxisLabels"
+                                                    Width="100%"
+                                                    Height="350px" />
+                                    </div>
+                                    <div class="chart-container">
+                                        <MudChart ChartType="ChartType.Line"
+                                                    ChartSeries="@zscoreSeries"
+                                                    XAxisLabels="@xAxisLabels"
+                                                    ChartOptions="@zScoreChartOptions"
+                                                    AxisChartOptions="@zScoreAxisOptions"
+                                                    Width="100%"
+                                                    Height="350px" />
+                                    </div>
                                 </div>
                             </ChildContent>
                         </MudExpansionPanel>
@@ -163,8 +180,25 @@
     [Parameter] public PageStatus ParentStatus { get; set; }
     [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
 
-    private List<ChartSeries> chartSeries = new();
+    private const int PercentPlaces = 1;
+    private const int ZScorePlaces = 2;
+
+    private List<ChartSeries> onesSeries = new();
+    private List<ChartSeries> zscoreSeries = new();
     private string[] xAxisLabels = Array.Empty<string>();
+    private ChartOptions zScoreChartOptions = new()
+    {
+        YAxisFormat = "F2",
+        YAxisTicks = 1,
+        MaxNumYAxisTicks = 10,
+        YAxisLines = true,
+        ChartPalette = new[] { "#FF5722" },
+        LineStrokeWidth = 2
+    };
+    private AxisChartOptions zScoreAxisOptions = new()
+    {
+        XAxisLabelRotation = 0
+    };
 
     private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
 
@@ -181,39 +215,38 @@
             return;
         }
 
-
         var points = Selections[0].dto.trialDataPoints
             .OrderBy(x => x.Timestamp)
             .ToList();
 
-        int? previousHour = null;
-        int? previousMin = null;
-        xAxisLabels = points.Select(x =>
-            {
-                if (x.Timestamp == null)
-                    return "";
+        
 
-                var time = x.Timestamp.Value.ToLocalTime();
+        xAxisLabels = points
+            .Select((x, index) =>
+                index % 10 == 0
+                        ? (index + 1).ToString()
+                        : "")
+            .ToArray();
 
-                bool showHour = previousHour != time.Hour;
-                previousHour = time.Hour;
-
-                bool showMin = previousMin != time.Minute;
-                previousMin = time.Minute;                
-
-                return time.ToString(showHour ? "HH:mm:ss" : (showMin ? "mm:ss" : "ss"));
-            }).ToArray();
-
-        chartSeries = new List<ChartSeries>
+        onesSeries = new List<ChartSeries>
         {
             new ChartSeries
             {
                 Name = GetLabel("TrialRp"),
-                Data = points.Select(x => x.PercentageOfOnes).ToArray()
+                Data = points.Select(x => Math.Round(x.PercentageOfOnes, PercentPlaces)).ToArray()
             }
+        };
+        zscoreSeries = new List<ChartSeries>
+        {
+            new ChartSeries
+            {
+                Name = GetLabel("TrialRzA"),
+                Data = points.Select(x => Math.Round(x.ZScore, ZScorePlaces)).ToArray()
+            },
         };
     }
 
-    private string GetPercentage(double value) => (value * 100).ToString("F1") + "%";
+    private string FormatPercentage(double value) => (value).ToString("F" + PercentPlaces) + "%";
+    private string FormatZScore(double value) => (value).ToString("F" + ZScorePlaces);
 
 }

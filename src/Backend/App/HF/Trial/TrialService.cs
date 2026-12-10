@@ -75,8 +75,9 @@ namespace Backend.App.HF.Trial
         /// </summary>
         /// <param name="session"></param>
         /// <param name="entity"></param>
+        /// <param name="loadDataPoints"></param>
         /// <returns></returns>
-        public TrialDto Populate(SessionEntHF session, TrialEnt entity)
+        public TrialDto Populate(SessionEntHF session, TrialEnt entity, bool loadDataPoints = false)
         {
             var trialRunConfigDto = null as TrialRunConfigDto;
             try
@@ -93,14 +94,17 @@ namespace Backend.App.HF.Trial
             catch { }
 
             var trialDataPoints = new List<TrialDataPointDto>();
-            foreach (var dp in entity.Trials)
+            if (loadDataPoints)
             {
-                trialDataPoints.Add(new TrialDataPointDto
+                foreach (var dp in entity.Trials)
                 {
-                    PercentageOfOnes = dp.PercentageOfOnes,
-                    ZScore = dp.ZScore,
-                    Timestamp = dp.Timestamp
-                });
+                    trialDataPoints.Add(new TrialDataPointDto
+                    {
+                        PercentageOfOnes = dp.PercentageOfOnes,
+                        ZScore = Math.Abs(dp.ZScore),
+                        Timestamp = dp.Timestamp
+                    });
+                }
             }
 
             return new TrialDto

@@ -15,7 +15,7 @@ namespace Backend.App.HF.Trial
 
 
         List<TrialDto> Populate(SessionEntHF session, List<TrialEnt> entities);
-        TrialDto Populate(SessionEntHF session, TrialEnt entity);
+        TrialDto Populate(SessionEntHF session, TrialEnt entity, bool loadDataPoints = false);
 
 
         Task<TrialEnt> StartTrial(SessionEntHF session, TrialDto dto);

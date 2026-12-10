@@ -246,11 +246,13 @@ TrialSb,Random Number Trials
 TrialSr,Trial Search
 TrialSt,Start a Trial
 TrialCn,Cancel the Trial
+TrailSd,Started
 TrailF,Finished
 TrialR,Trial Results
 TrialRc,Number of Trials
 TrialRp,Percentage of Ones
 TrialRz,Z-Score
+TrialRzA,Absoulte Z-Score
 TrailRan,Randomness
 TrialMx,Maximum number of trials
 TrialFreq,Trial Frequency (Milliseconds)

@@ -117,7 +117,7 @@ namespace Backend.App.HF.Trial
             if (n == 0)
                 return 0;
 
-            return n > 0 ? ((double)ones / n) : 0;
+            return n > 0 ? ((double)ones / n) * 100: 0;
         }
 
         private double CalculateZScore(int ones, int zeros)
