@@ -88,15 +88,15 @@
                             </TitleContent>
                             <ChildContent>
                                 <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                    <TextField Width=GC.TextFieldWidth.TextShort
                                                   LangCode="TrialRc"
                                                   ReadOnly="true"
-                                                  @bind-Value="@dto.TrialCount" />
+                                                  Value="@dto.TrialCount.ToString()" />
 
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                    <TextField Width=GC.TextFieldWidth.TextShort
                                                   LangCode="TrialRp"
                                                   ReadOnly="true"
-                                                  @bind-Value="@dto.PercentageOfOnes" />
+                                                   Value="@GetPercentage(dto.PercentageOfOnes)" />
 
                                     <NumericField Width=GC.TextFieldWidth.TextShort
                                                   LangCode="TrialRz"
@@ -186,18 +186,34 @@
             .OrderBy(x => x.Timestamp)
             .ToList();
 
-        xAxisLabels = points
-            .Select(x => x.Timestamp?.ToLocalTime().ToString("HH:mm:ss") ?? "")
-            .ToArray();
+        int? previousHour = null;
+        int? previousMin = null;
+        xAxisLabels = points.Select(x =>
+            {
+                if (x.Timestamp == null)
+                    return "";
+
+                var time = x.Timestamp.Value.ToLocalTime();
+
+                bool showHour = previousHour != time.Hour;
+                previousHour = time.Hour;
+
+                bool showMin = previousMin != time.Minute;
+                previousMin = time.Minute;                
+
+                return time.ToString(showHour ? "HH:mm:ss" : (showMin ? "mm:ss" : "ss"));
+            }).ToArray();
 
         chartSeries = new List<ChartSeries>
         {
             new ChartSeries
             {
-                Name = "Ones %",
+                Name = GetLabel("TrialRp"),
                 Data = points.Select(x => x.PercentageOfOnes).ToArray()
             }
         };
     }
+
+    private string GetPercentage(double value) => (value * 100).ToString("F1") + "%";
 
 }
