@@ -29,7 +29,7 @@ namespace FrontendServer.Base.DebugConsole
             OnChanged?.Invoke();
         }
 
-        public void Clear()
+        public async Task Clear()
         {
             _messages.Clear();
             OnChanged?.Invoke();

@@ -50,6 +50,7 @@ namespace FrontendServer.Base.Config
         public bool IsDebugMode => config != null && config.User.IsDebugMode;
         public bool IsDebugBorder => config != null && config.User.IsDebugBorder;
         public bool IsDebugConsole => config != null && config.User.IsDebugConsole;
+        public int DebugConsoleLines => config != null ? config.User.DebugConsoleLines : 5;
 
         public void Set(ConfigDto config) => this.config = config;
 

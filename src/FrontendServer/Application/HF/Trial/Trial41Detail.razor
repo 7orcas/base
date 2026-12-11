@@ -5,7 +5,6 @@
     <DebugInfo FileName="@ComponentName" />
 
     <table style="flex:1; min-height:0; table-layout:fixed; width:100%;">
-
         <tbody class="mud-table-body">
             <tr class="XXmud-table-row">
                 @foreach (var record in Selections.Where(x => x.IsSelected))
@@ -80,7 +79,6 @@
                                                      Width=GC.TextFieldWidth.TextShort
                                                      DateTime="@dto.Finished" />
 
-
                                 </div>
                             </ChildContent>
                         </MudExpansionPanel>
@@ -112,15 +110,15 @@
 
                                     <div class="chart-container">
                                         <MudChart ChartType="ChartType.Line"
-                                                    ChartSeries="@onesSeries"
-                                                    XAxisLabels="@xAxisLabels"
+                                                    ChartSeries="@GetOneSeries(dto)"
+                                                    XAxisLabels="@GetXAxisLabels(dto)"
                                                     Width="100%"
                                                     Height="350px" />
                                     </div>
                                     <div class="chart-container">
                                         <MudChart ChartType="ChartType.Line"
-                                                    ChartSeries="@zscoreSeries"
-                                                    XAxisLabels="@xAxisLabels"
+                                                    ChartSeries="@GetZScoreSeries(dto)"
+                                                    XAxisLabels="@GetXAxisLabels(dto)"
                                                     ChartOptions="@zScoreChartOptions"
                                                     AxisChartOptions="@zScoreAxisOptions"
                                                     Width="100%"
@@ -139,22 +137,10 @@
                                 </div>
                             </TitleContent>
                             <ChildContent>
-                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
-                                                    LangCode="TrialMx"
-                                                    ReadOnly = "true"
-                                                    @bind-Value="@dto.trialRunConfigDto.MaxTrials" />
-
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
-                                                      LangCode="TrialFlp"
-                                                      ReadOnly="true"
-                                                      @bind-Value="@dto.trialRunConfigDto.NumberFlipsPerTrial" />
-
-                                    <NumericField Width=GC.TextFieldWidth.TextShort
-                                                    LangCode="TrialFreq"
-                                                    ReadOnly="true"
-                                                    @bind-Value="@dto.trialRunConfigDto.TrialFrequencyMS" />
-                                </div>
+                                    <TrialParameters TrialDto="@dto"
+                                                     ReadOnly="true"
+                                                     TrialDef="@TrialDef"
+                                                     Style="display: flex; flex-wrap: wrap; gap: 10px;" />
                             </ChildContent>
                         </MudExpansionPanel>
 
@@ -183,9 +169,10 @@
     private const int PercentPlaces = 1;
     private const int ZScorePlaces = 2;
 
-    private List<ChartSeries> onesSeries = new();
-    private List<ChartSeries> zscoreSeries = new();
-    private string[] xAxisLabels = Array.Empty<string>();
+    private Dictionary<long, List<ChartSeries>> onesSeries = new();
+    private Dictionary<long, List<ChartSeries>> zscoreSeries = new();
+    private Dictionary<long, string[]> xAxisLabels = new();
+
     private ChartOptions zScoreChartOptions = new()
     {
         YAxisFormat = "F2",
@@ -200,52 +187,66 @@
         XAxisLabelRotation = 0
     };
 
-    private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
-
-    private bool OpenResults(TrialDto dto) => dto.Status == (int)GC.TrialStatus.Completed;
-
-    protected override async Task OnInitializedAsync()
-    {
-    }
-
     protected override void OnParametersSet()
     {
-        if (Selections.Count == 0 || Selections[0].dto.trialDataPoints == null)
+        if (Selections.Count == 0) return;
+
+        foreach (var record in Selections.Where(x => x.IsSelected))
         {
-            return;
-        }
+            var dto = record.dto;
 
-        var points = Selections[0].dto.trialDataPoints
-            .OrderBy(x => x.Timestamp)
-            .ToList();
+            if (onesSeries.ContainsKey(dto.Id))
+                continue;
 
-        
-
-        xAxisLabels = points
-            .Select((x, index) =>
-                index % 10 == 0
-                        ? (index + 1).ToString()
-                        : "")
-            .ToArray();
-
-        onesSeries = new List<ChartSeries>
-        {
-            new ChartSeries
+            if (record.dto.trialDataPoints == null || record.dto.trialDataPoints.Count == 0)
             {
-                Name = GetLabel("TrialRp"),
-                Data = points.Select(x => Math.Round(x.PercentageOfOnes, PercentPlaces)).ToArray()
+                onesSeries[record.Id] = new List<ChartSeries>();
+                zscoreSeries[record.Id] = new List<ChartSeries>();
+                xAxisLabels[record.Id] = Array.Empty<string>();
+                continue;
             }
-        };
-        zscoreSeries = new List<ChartSeries>
-        {
-            new ChartSeries
+            
+            var points = dto.trialDataPoints
+                .OrderBy(x => x.Timestamp)
+                .ToList();
+
+            var increments = 100;
+            if (points.Count < 30) increments = 1;
+            else if (points.Count < 100) increments = 10;
+            else if (points.Count < 500) increments = 30;
+            else if (points.Count < 1000) increments = 50;
+
+            xAxisLabels[record.Id] = points
+                .Select((x, index) =>
+                    index % increments == 0
+                            ? (index + 1).ToString()
+                            : "")
+                .ToArray();
+
+            onesSeries[record.Id] = new List<ChartSeries>
             {
-                Name = GetLabel("TrialRzA"),
-                Data = points.Select(x => Math.Round(x.ZScore, ZScorePlaces)).ToArray()
-            },
-        };
+                new ChartSeries
+                {
+                    Name = GetLabel("TrialRp"),
+                    Data = points.Select(x => Math.Round(x.PercentageOfOnes, PercentPlaces)).ToArray()
+                }
+            };
+            zscoreSeries[record.Id] = new List<ChartSeries>
+            {
+                new ChartSeries
+                {
+                    Name = GetLabel("TrialRzA"),
+                    Data = points.Select(x => Math.Round(x.ZScore, ZScorePlaces)).ToArray()
+                },
+            };
+        }
     }
 
+    private List<ChartSeries> GetOneSeries(TrialDto dto) => onesSeries.ContainsKey(dto.Id) ? onesSeries[dto.Id] : new List<ChartSeries>();
+    private List<ChartSeries> GetZScoreSeries(TrialDto dto) => zscoreSeries.ContainsKey(dto.Id) ? zscoreSeries[dto.Id] : new List<ChartSeries>();
+    private string[] GetXAxisLabels(TrialDto dto) => xAxisLabels.ContainsKey(dto.Id) ? xAxisLabels[dto.Id] : Array.Empty<string>();
+    private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
+    private bool OpenResults(TrialDto dto) => dto.Status == (int)GC.TrialStatus.Completed;
     private string FormatPercentage(double value) => (value).ToString("F" + PercentPlaces) + "%";
     private string FormatZScore(double value) => (value).ToString("F" + ZScorePlaces);
 

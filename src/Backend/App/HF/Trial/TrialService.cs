@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Memory;
+using System.Net.NetworkInformation;
 using GC = Backend.App.HF.GlobalConstantsHF;
 
 namespace Backend.App.HF.Trial
@@ -55,7 +56,6 @@ namespace Backend.App.HF.Trial
             var list = new List<TrialDto>();
             foreach (var entity in entities)
                 list.Add(Populate(session, entity));
-
             return list;
         }
 
@@ -86,6 +86,7 @@ namespace Backend.App.HF.Trial
 
                 trialRunConfigDto = new TrialRunConfigDto
                 {
+                    MaxMinutes = trialRunConfig.MaxMinutes,
                     MaxTrials = trialRunConfig.MaxTrials,
                     TrialFrequencyMS = trialRunConfig.TrialFrequencyMS,
                     NumberFlipsPerTrial = trialRunConfig.NumberFlipsPerTrial
@@ -250,6 +251,7 @@ namespace Backend.App.HF.Trial
 
             var trialRunConfig = new TrialRunConfig
             {
+                MaxMinutes = orgConfig.MaxMinutes,
                 MaxTrials = orgConfig.MaxTrials,
                 TrialFrequencyMS = orgConfig.TrialFrequencyMS,
                 NumberFlipsPerTrial = orgConfig.NumberFlipsPerTrial
@@ -282,6 +284,7 @@ namespace Backend.App.HF.Trial
 
             var trialRunConfig = new TrialRunConfig
             {
+                MaxMinutes = configDto.MaxMinutes,
                 MaxTrials = configDto.MaxTrials,
                 TrialFrequencyMS = configDto.TrialFrequencyMS,
                 NumberFlipsPerTrial = configDto.NumberFlipsPerTrial

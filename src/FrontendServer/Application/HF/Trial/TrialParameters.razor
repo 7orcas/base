@@ -1,0 +1,47 @@
+﻿@inherits BasePage
+
+<div style="@($"{Style} {GetDebugBorder("red")}")">
+    <DebugInfo FileName="@ComponentName" />
+
+
+    <NumericField Width=GC.TextFieldWidth.TextShort
+                  LangCode="TrialMnC"
+                  ReadOnly="@ReadOnly"
+                  Required="@IsRequired(nameof(TrialRunConfigDto.MaxMinutes))"
+                  Immediate="true"
+                  @bind-Value="@TrialDto.trialRunConfigDto.MaxMinutes" />
+
+    <NumericField Width=GC.TextFieldWidth.TextShort
+                  LangCode="TrialMxC"
+                  ReadOnly="@ReadOnly"
+                  Required="@IsRequired(nameof(TrialRunConfigDto.MaxTrials))"
+                  Immediate="true"
+                  @bind-Value="@TrialDto.trialRunConfigDto.MaxTrials" />
+
+    <NumericField Width=GC.TextFieldWidth.TextShort
+                  LangCode="TrialFlp"
+                  ReadOnly="@ReadOnly"
+                  Required="@IsRequired(nameof(TrialRunConfigDto.NumberFlipsPerTrial))"
+                  Immediate="true"
+                  @bind-Value="@TrialDto.trialRunConfigDto.NumberFlipsPerTrial" />
+
+    <NumericField Width=GC.TextFieldWidth.TextShort
+                  LangCode="TrialFreq"
+                  ReadOnly="@ReadOnly"
+                  Required="@IsRequired(nameof(TrialRunConfigDto.TrialFrequencyMS))"
+                  Immediate="true"
+                  @bind-Value="@TrialDto.trialRunConfigDto.TrialFrequencyMS" />
+</div>
+
+@using System.Net
+@using MudBlazor
+@using FrontendServer.Base.Util
+@using GC = FrontendServer.GlobalConstants;
+
+@code {
+    [Parameter] public TrialDto TrialDto { get; set; }
+    [Parameter] public bool ReadOnly { get; set; } = true;
+    [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
+    [Parameter] public string Style { get; set; } = "";
+
+}

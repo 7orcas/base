@@ -82,7 +82,6 @@
                 
             </MudMainContent>
 
-
             <MudPaper Style="@($"height: {FooterHeight()}px; flex-shrink: 0;")"
                       Class="bottom-bar d-flex justify-space-between align-center" 
                       Elevation="0" 
@@ -107,12 +106,13 @@
                             font-size:0.8rem;
                             font-family:Consolas, monospace;">
 
-                            @foreach (var message in DebugS.Messages.Reverse().Take(5))
+                            @foreach (var message in DebugS.Messages.Reverse().Take(ConfS.DebugConsoleLines))
                             {
                                 <div>@message</div>
                             }
 
                         </div>
+                        <Button Action="@(() => DebugS.Clear())" LangCode="Delete" />
                     </div>
                 }
                 <div style="

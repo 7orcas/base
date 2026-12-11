@@ -112,12 +112,12 @@ namespace Backend.Base.Config
             var configDto = await _userCacheService.GetCache<ConfigDto>(session, GetUserCacheKey(org.Nr));
 
             //Service defaults
-            var consoleDebug = configDto == null && session.IsService;
+            var forceConsoleDebug = configDto == null && session.IsService;
 
             configDto ??= ConfigDto.CreateEmpty();
 
-            configDto.User.IsDebugConsole = consoleDebug;
-            
+            if (forceConsoleDebug)
+                configDto.User.IsDebugConsole = true;
 
             var langCodeCurrent = session.LangCodeCurrent;
             if (!string.IsNullOrEmpty(configDto.Label.LangCode))

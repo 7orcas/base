@@ -17,7 +17,6 @@
               Bordered="true"
               Striped="true"
               RowClassFunc="GetRowClass">
-        
 
         <ColGroup>
             <col style="width:1%;" />
@@ -74,7 +73,11 @@
                 }
             </MudTd>
             <MudTd DataLabel="TrialSt1">
-                <MudCheckBox T="bool" ReadOnly="true" @bind-Value="context.dto.IsRunning" />
+                <MudCheckBox 
+                    ReadOnly="true" 
+                    Value="@context.dto.IsRunning"
+                    Variant="Variant.Filled">
+                </MudCheckBox>
             </MudTd>
         </RowTemplate>
     </MudTable>
@@ -110,6 +113,12 @@
             code += " (" + GetLabel("Warning") + ")";
 
         return code;
+    }
+
+    private string IsRunning(ListModel<TrialGroupDto> item)
+    {
+        ConsoleDebug($"Id= {item.dto.Id} Code={item.dto.Code} IsRunning= {item.dto.IsRunning}  type={item.dto.GetType().Name}");
+        return item.dto.IsRunning? "true" : "false";
     }
 
     private string GetRowClass(ListModel<TrialGroupDto> item, int index)

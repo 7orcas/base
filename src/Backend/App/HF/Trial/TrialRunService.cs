@@ -32,14 +32,36 @@ namespace Backend.App.HF.Trial
             _scopeFactory = scopeFactory;
         }
 
+        public async Task<bool> IsTrialRunning(SessionEntHF session, long trialId)
+        {
+            var trial = _memoryCache.Get<TrialEnt>(TrialUtil.CacheKey(trialId));
+
+            if (trial == null)
+                return false;
+
+            return trial.Status == (int)GC.TrialStatus.Running;
+        }
+
         public async Task RunTrial(SessionEntHF session, TrialEnt trial, TrialDto dto)
         {
             var config = ((TrialEnc)trial.Encoding).TrialRunConfig;
             var hubGroup = trial.TrialGroupId.ToString();
 
+            int i = 0;
+            DateTime startTime = DateTime.Now;
+            var noEnd = config.MaxTrials == 0 && config.MaxMinutes == 0;
+
             object _lock = new();
-            for (int i = 0; i <= config.MaxTrials; i++)
+            while(true)
             {
+                i++;
+
+                if (config.MaxTrials > 0 && config.MaxTrials < i)
+                    break;
+
+                if (config.MaxMinutes > 0 && (DateTime.Now - startTime).TotalMinutes >= config.MaxMinutes)
+                    break;
+
                 if (trial.Status != (int)GC.TrialStatus.Running)
                     break;
 
@@ -58,7 +80,10 @@ namespace Backend.App.HF.Trial
                     lock (_lock)
                     {
                         var t = Random.Shared.Next(2);
-                        dataPoint.Results += t.ToString();
+                        
+                        if (!noEnd)
+                            dataPoint.Results += t.ToString();
+                        
                         if (t == 1)
                             dataPoint.Ones++;
                         else

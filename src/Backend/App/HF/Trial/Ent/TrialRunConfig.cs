@@ -2,8 +2,11 @@
 {
     public class TrialRunConfig
     {
-        /// Default number of trials to run 
-        public int MaxTrials { get; set; } = 300;
+        /// Number of minutes to run (limit, not if 0 then ignored)
+        public int MaxMinutes { get; set; } = 30;
+
+        /// Number of trials to run (limit, not if 0 then ignored)
+        public int MaxTrials { get; set; } = 0;
 
         /// Trial frequency in milliseconds, default is 1000ms (1 second)
         public int TrialFrequencyMS { get; set; } = 1000;

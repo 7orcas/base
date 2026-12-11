@@ -30,25 +30,32 @@
 
         @if (@dto.User.IsService)
         {
-            <MudCheckBox Label="@GetLabel("DebugM")"
-                         @bind-Value="@dto.User.IsDebugMode"
-                         ReadOnly="@(!@dto.User.IsService)"
-                         Variant="Variant.Filled">
-            </MudCheckBox>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <MudCheckBox Label="@GetLabel("DebugM")"
+                             @bind-Value="@dto.User.IsDebugMode"
+                             ReadOnly="@(!@dto.User.IsService)"
+                             Variant="Variant.Filled">
+                </MudCheckBox>
 
-            <MudCheckBox Label="@GetLabel("DebugB")"
-                         @bind-Value="@dto.User.IsDebugBorder"
-                         ReadOnly="@(!@dto.User.IsService)"
-                         Variant="Variant.Filled">
-            </MudCheckBox>
+                <MudCheckBox Label="@GetLabel("DebugB")"
+                             @bind-Value="@dto.User.IsDebugBorder"
+                             ReadOnly="@(!@dto.User.IsService)"
+                             Variant="Variant.Filled">
+                </MudCheckBox>
+            </div>
 
-            <MudCheckBox Label="@GetLabel("DebugC")"
-                         @bind-Value="@dto.User.IsDebugConsole"
-                         ReadOnly="@(!@dto.User.IsService)"
-                         Variant="Variant.Filled">
-            </MudCheckBox>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <MudCheckBox Label="@GetLabel("DebugC")"
+                             @bind-Value="@dto.User.IsDebugConsole"
+                             ReadOnly="@(!@dto.User.IsService)"
+                             Variant="Variant.Filled">
+                </MudCheckBox>
+                <NumericField Width=GC.TextFieldWidth.TextShort
+                              LangCode="DebugCL"
+                              ReadOnly="@(!@dto.User.IsService)"
+                              @bind-Value="@dto.User.DebugConsoleLines" />
+            </div>
         }
-
     </div>
 </div>
 

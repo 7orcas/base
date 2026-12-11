@@ -21,8 +21,11 @@ namespace Common.DTO.App
 
     public class TrialRunConfigDto
     {
-        /// Number of trials to run 
-        public int MaxTrials { get; set; } = 300;
+        /// Number of minutes to run (limit, not if 0 then ignored)
+        public int MaxMinutes { get; set; } = 30;
+
+        /// Number of trials to run (limit, not if 0 then ignored)
+        public int MaxTrials { get; set; } = 0;
 
         /// Trial frequency in milliseconds
         public int TrialFrequencyMS { get; set; } = 1000;

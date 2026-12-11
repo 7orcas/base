@@ -6,12 +6,22 @@
 
 
 <NumericField Width=GC.TextFieldWidth.TextShort
+              LangCode="TrialMnx"
+              ReadOnly="@(!IsEditActive)"
+              PageStatus=@PageStatus
+              Required="@IsRequired(nameof(TrialRunConfigDto.MaxMinutes))"
+              Immediate="true"
+              Value="@Dto.MaxMinutes" 
+              ValueChanged="@((int val) => Dto.MaxMinutes = val)"
+              ValueExpression="() => Dto.MaxMinutes" />
+
+<NumericField Width=GC.TextFieldWidth.TextShort
               LangCode="TrialMx"
               ReadOnly="@(!IsEditActive)"
               PageStatus=@PageStatus
               Required="@IsRequired(nameof(TrialRunConfigDto.MaxTrials))"
               Immediate="true"
-              Value="@Dto.MaxTrials" 
+              Value="@Dto.MaxTrials"
               ValueChanged="@((int val) => Dto.MaxTrials = val)"
               ValueExpression="() => Dto.MaxTrials" />
 

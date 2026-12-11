@@ -67,6 +67,7 @@ ZAppSettings.BasePath(app);
 QuestPDF.Settings.License = LicenseType.Community;
 
 ZServicesBase.RunOnStartup(app);
+Backend.Program.App.HF.ZServicesApp.RunOnStartup(app);
 app.Run();
 
 

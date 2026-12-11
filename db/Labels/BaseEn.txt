@@ -254,7 +254,10 @@ TrialRp,Percentage of Ones
 TrialRz,Z-Score
 TrialRzA,Absoulte Z-Score
 TrailRan,Randomness
+TrialMnx,Maximum number of minutes
+TrialMnC,Max. minutes (if 0 then ignored)
 TrialMx,Maximum number of trials
+TrialMxC,Max. trials (if 0 then ignored)
 TrialFreq,Trial Frequency (Milliseconds)
 TrialFlp,Flips Per Trial
 TrialGrp,Trial Group
@@ -274,4 +277,5 @@ Members,Members
 DebugM,Debug Mode
 DebugB,Debug Border
 DebugC,Debug Console
+DebugCL,Debug Console Lines
 <LAST>,<LAST LINE>

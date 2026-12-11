@@ -97,8 +97,7 @@
     private string GetFinished(ListModel<TrialDto> item)
     {
         var dto = item.dto;
-        if (dto.Status == (int)GC.TrialStatus.Pending ||
-            dto.Status == (int)GC.TrialStatus.Running)
+        if (dto.Status != (int)GC.TrialStatus.Completed)
             return dto.StatusDescription;
         
         var finished = item.dto.Finished;

@@ -53,6 +53,7 @@ namespace Common.DTO.Base
 
     public class TrialRunConfigDtoHF
     {
+        public int MaxMinutes { get; set; }
         public int MaxTrials { get; set; }
         public int NumberFlipsPerTrial { get; set; }
         public int TrialFrequencyMS { get; set; }

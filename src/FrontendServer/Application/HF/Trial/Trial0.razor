@@ -4,7 +4,6 @@
 @attribute [PagePermission(GC.PerTrialGroup)]
 @attribute [Authorize]
 
-
 <ConfirmNavigation List="list" />
 <DebugInfo FileName="@ComponentName" />
 
@@ -130,6 +129,7 @@
     
     private async Task LoadList(TrialGroupSearch search)
     {
+        ConsoleDebug($"TrailO LoadList");
         var response = await PostAsync<_ResponseDto, TrialGroupSearch>(GetUrl("TrialGroupList"), search);
 
         list.Clear();

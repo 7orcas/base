@@ -14,6 +14,7 @@
 @inject HttpService HS
 @inject ThemeService TS
 @inject UrlService UrlS
+@inject DebugConsoleService DebugS
 
 @code {
     [Inject] protected IJSRuntime JS { get; set; }
@@ -219,5 +220,11 @@
     {
         return selections.Any(x => x.Id == model.Id);
     }
+
+    public void ConsoleDebug(string message)
+    {
+        DebugS.Log(message);
+    }
+    
  
 }

@@ -58,6 +58,7 @@
         public bool IsDebugMode { get; set; } = false;
         public bool IsDebugBorder { get; set; } = false;
         public bool IsDebugConsole { get; set; } = false;
+        public int DebugConsoleLines { get; set; } = 6;
     }
 
 }

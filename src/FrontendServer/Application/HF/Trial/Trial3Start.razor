@@ -41,28 +41,11 @@
                 
             </div>
                                 
-            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                <NumericField Width=GC.TextFieldWidth.TextShort
-                                LangCode="TrialMx"
-                                PageStatus=@ParentStatus
-                                Required="@IsRequired(nameof(TrialRunConfigDto.MaxTrials))"
-                                Immediate="true"
-                                @bind-Value="@trialDto.trialRunConfigDto.MaxTrials" />
-
-                <NumericField Width=GC.TextFieldWidth.TextShort
-                              LangCode="TrialFlp"
-                              PageStatus=@ParentStatus
-                              Required="@IsRequired(nameof(TrialRunConfigDto.NumberFlipsPerTrial))"
-                              Immediate="true"
-                              @bind-Value="@trialDto.trialRunConfigDto.NumberFlipsPerTrial" />
-
-                <NumericField Width=GC.TextFieldWidth.TextShort
-                                LangCode="TrialFreq"
-                                PageStatus=@ParentStatus
-                                Required="@IsRequired(nameof(TrialRunConfigDto.TrialFrequencyMS))"
-                                Immediate="true"
-                                @bind-Value="@trialDto.trialRunConfigDto.TrialFrequencyMS" />
-            </div>
+            <TrialParameters TrialDto="@trialDto"
+                             ReadOnly="false"
+                             TrialDef="@TrialDef"
+                             Style="display: flex; flex-wrap: wrap; gap: 10px;"
+                            />
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
                 @if (ShowStartButton())
@@ -183,7 +166,7 @@
             var url = TrialConfigDto.TrialProgressHubUrl;
             var token = await ConfS.GetToken();
 
-            DebugS.Log("SignalR connecting");
+            ConsoleDebug("SignalR connecting");
             _connection = new HubConnectionBuilder()
                 .WithUrl(url, options =>
                 {
@@ -207,11 +190,11 @@
             await _connection.InvokeAsync(
                 "Subscribe",
                 trialGroupId.ToString());
-            DebugS.Log($"Subscribed to {trialGroupId}");
+            ConsoleDebug($"Subscribed to {trialGroupId}");
         }
         catch (Exception ex)
         {
-            DebugS.Log("SignalR connect error:" + ex.Message);
+            ConsoleDebug("SignalR connect error:" + ex.Message);
             Console.WriteLine(ex);
         }
         finally
