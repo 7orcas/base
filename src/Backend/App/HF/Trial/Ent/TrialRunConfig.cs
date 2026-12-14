@@ -13,5 +13,9 @@
 
         /// Default number of flips (random generation) per trial
         public int NumberFlipsPerTrial { get; set; } = 200;
+
+        /// Default minimum hub update frequency in seconds, default is 2 seconds
+        public int MinHubUpdateFrequency { get; set; } = 2;
+
     }
 }

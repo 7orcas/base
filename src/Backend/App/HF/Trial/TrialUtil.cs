@@ -1,4 +1,5 @@
-﻿using GC = Backend.App.HF.GlobalConstantsHF;
+﻿using System.Runtime.Intrinsics.Arm;
+using GC = Backend.App.HF.GlobalConstantsHF;
 
 namespace Backend.App.HF.Trial
 {
@@ -10,6 +11,17 @@ namespace Backend.App.HF.Trial
     /// <license>**Licence**</license>
     public class TrialUtil
     {
+
+        static public TrialDataPointDto Populate(SessionEntHF session, TrialData dp)
+        {
+            return new TrialDataPointDto
+            {
+                PercentageOfOnes = dp.PercentageOfOnes,
+                ZScore = Math.Abs(dp.ZScore),
+                Timestamp = dp.Timestamp
+            };
+        }
+
         static public string GetStatusDescription(SessionEntHF session, int status)
         {
             return status switch

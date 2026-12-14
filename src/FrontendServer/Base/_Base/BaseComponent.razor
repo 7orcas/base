@@ -121,5 +121,5 @@
     public string DarkModeSuffix() => TS.IsDarkMode? "-dark" : "-light";
     public bool IsEditActive => PageStatus == null ? false : PageStatus.IsEditMode;
     public bool IsDeleteActive => PageStatus == null ? false : PageStatus.isCrudD;
-    
+    public string ComponentName => GetType().Name;
 }

@@ -47,25 +47,24 @@ namespace Backend.App.HF.Trial
             var config = ((TrialEnc)trial.Encoding).TrialRunConfig;
             var hubGroup = trial.TrialGroupId.ToString();
 
+            var hubTimer = Stopwatch.StartNew();
+            int hubUpdateSeconds = Math.Max(config.MinHubUpdateFrequency, (int)Math.Ceiling(config.TrialFrequencyMS / 1000.0));
+            dto.HubCount = 0;
+
+            var dataPoints = new List<TrialDataPointDto>();
             int i = 0;
             DateTime startTime = DateTime.Now;
-            var noEnd = config.MaxTrials == 0 && config.MaxMinutes == 0;
 
             object _lock = new();
             while(true)
             {
                 i++;
 
-                if (config.MaxTrials > 0 && config.MaxTrials < i)
-                    break;
+                if (config.MaxTrials > 0 && config.MaxTrials < i) break;
+                if (config.MaxMinutes > 0 && (DateTime.Now - startTime).TotalMinutes >= config.MaxMinutes) break;
+                if (trial.Status != (int)GC.TrialStatus.Running) break;
 
-                if (config.MaxMinutes > 0 && (DateTime.Now - startTime).TotalMinutes >= config.MaxMinutes)
-                    break;
-
-                if (trial.Status != (int)GC.TrialStatus.Running)
-                    break;
-
-                var dataPoint = new TrialData
+                var dp = new TrialData
                 {
                     TrialId = trial.Id,
                     Timestamp = DateTimeOffset.UtcNow,
@@ -73,30 +72,36 @@ namespace Backend.App.HF.Trial
                     Ones = 0,
                     Zeros = 0
                 };
-                trial.Trials.Add(dataPoint);
+                trial.Trials.Add(dp);
 
                 for (int j = 0; j <= config.NumberFlipsPerTrial; j++)
                 {
                     lock (_lock)
                     {
                         var t = Random.Shared.Next(2);
-                        
-                        if (!noEnd)
-                            dataPoint.Results += t.ToString();
+                        dp.Results += t.ToString();
                         
                         if (t == 1)
-                            dataPoint.Ones++;
+                            dp.Ones++;
                         else
-                            dataPoint.Zeros++;
+                            dp.Zeros++;
                     }
                 }
+
+                dp.PercentageOfOnes = CalculatePercentageOfOnes(dp.Ones, dp.Zeros);
+                dp.ZScore = CalculateZScore(dp.Ones, dp.Zeros);
+                dataPoints.Add(TrialUtil.Populate(session, dp));
 
                 trial.TrialCount = i;
                 dto.TrialCount = i;
 
-                await _hub.Clients.Group(hubGroup)
-                    .SendAsync(GC.TrialProgressChanged, dto);
-
+                if (hubTimer.Elapsed.TotalSeconds >= hubUpdateSeconds)
+                {
+                    dto.HubCount++;
+                    await UpdateHub(hubGroup, dto, dataPoints);
+                    dataPoints.Clear();
+                    hubTimer.Restart();
+                }
                 await Task.Delay(config.TrialFrequencyMS);
             }
 
@@ -115,9 +120,16 @@ namespace Backend.App.HF.Trial
 
             dto.Status = trialX.Status;
             dto.StatusDescription = TrialUtil.GetStatusDescription(session, trialX.Status);
-            await _hub.Clients.Group(hubGroup)
-                    .SendAsync(GC.TrialProgressChanged, dto);
+            await UpdateHub(hubGroup, dto, dataPoints);
         }
+
+        private async Task UpdateHub(string hubGroup, TrialDto dto, List<TrialDataPointDto> dataPoints)
+        {
+            await _hub.Clients
+                      .Group(hubGroup)
+                      .SendAsync(GC.TrialProgressChanged, dto, dataPoints);
+        }
+
 
         private void CalculateStatistics(TrialEnt trial)
         {

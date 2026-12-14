@@ -9,7 +9,7 @@ namespace Backend.App.HF.Trial.Ent
 
         private TrialRepoI _trialRepo;
 
-        public TrialVal(SessionEnt session, 
+        public TrialVal(SessionEntHF session, 
             TrialRepoI trialRepo)
             : base(session)
         {
@@ -27,14 +27,14 @@ namespace Backend.App.HF.Trial.Ent
 
             Add(nameof(TrialDto.trialRunConfigDto.MaxTrials), "TrialMx")
                 .setMinValue(0)
-                .setMaxValue(1000);
+                .setMaxValue(session.IsService ? 10000 : 1000);
 
             Add(nameof(TrialDto.trialRunConfigDto.MaxMinutes), "TrialMnx")
                 .setMinValue(0)
-                .setMaxValue(120);
+                .setMaxValue(session.IsService ? 130 : 120);
 
             Add(nameof(TrialDto.trialRunConfigDto.TrialFrequencyMS), "TrialFreq")
-                .setMinValue(500)
+                .setMinValue(session.IsService? 10 : 500)
                 .setMaxValue(10000);
 
             Add(nameof(TrialDto.trialRunConfigDto.NumberFlipsPerTrial), "TrialFlp")

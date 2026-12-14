@@ -4,10 +4,10 @@
 @using GC = FrontendServer.GlobalConstants;
 @using FrontendServer.Base._Base;
 
+<DebugInfo FileName="@ComponentName" />
 <div style="height:100%; overflow:auto; @GetDebugBorder("pink")">
-    <DebugInfo FileName="@ComponentName" />
 
-    <table style="flex:1; min-height:0; table-layout:fixed; width:100%;">
+    <table style="min-height:0; table-layout:fixed; width:100%;">
         <tbody class="mud-table-body">
             <tr class="XXmud-table-row">
                 @foreach (var record in Selections.Where(x => x.IsSelected))
@@ -26,7 +26,8 @@
                             </MudExpansionPanel>
                         }
 
-                        <MudTabs Rounded="true"
+                        <MudTabs Class="trial-tabs" 
+                                 Rounded="true"
                                  Border="true"
                                  Elevation="1"
                                  Outlined="true"

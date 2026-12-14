@@ -10,6 +10,7 @@ namespace Common.DTO.App
         public DateTimeOffset? Finished { get; set; }
 
         public int TrialCount { get; set; }
+        public int HubCount { get; set; } = 0; // Number of updates sent to the hub
         public double PercentageOfOnes { get; set; }
         public double ZScore { get; set; }
 

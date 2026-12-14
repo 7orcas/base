@@ -98,14 +98,7 @@ namespace Backend.App.HF.Trial
             if (loadDataPoints)
             {
                 foreach (var dp in entity.Trials)
-                {
-                    trialDataPoints.Add(new TrialDataPointDto
-                    {
-                        PercentageOfOnes = dp.PercentageOfOnes,
-                        ZScore = Math.Abs(dp.ZScore),
-                        Timestamp = dp.Timestamp
-                    });
-                }
+                    trialDataPoints.Add(TrialUtil.Populate(session, dp));
             }
 
             return new TrialDto

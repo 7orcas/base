@@ -14,56 +14,79 @@
     {
         <div style="margin: 10px 0px 0px 10px">
 
-            <Label Size="GC.TextSize.Normal" Key="TrialN"></Label>
-
-            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-
-                <TextField Width=GC.TextFieldWidth.TextShort
-                            LangCode="Code"
-                            ReadOnly="!trialDto.IsNew()"
-                            PageStatus=@ParentStatus
-                            MaxLength="@GetMaxLength(nameof(trialDto.Code))"
-                            Required="@IsRequired(nameof(trialDto.Code))"
-                            Immediate="true"
-                            @bind-Value="@trialDto.Code" />
-
-
-
-                <TextField Width=GC.TextFieldWidth.TextLong
-                            LangCode="Desc"
-                            PageStatus=@ParentStatus
-                            MaxLength="@GetMaxLength(nameof(trialDto.Description))"
-                            Required="@IsRequired(nameof(trialDto.Description))"
-                            Immediate="true"
-                            @bind-Value="@trialDto.Description" />
-
-
-                
-            </div>
-                                
-            <TrialParameters TrialDto="@trialDto"
-                             ReadOnly="false"
-                             TrialDef="@TrialDef"
-                             Style="display: flex; flex-wrap: wrap; gap: 10px;"
-                            />
-
-            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
-                @if (ShowStartButton())
+            @if (ShowTrialConfig())
+            {
+                @if (TrialPending())
                 {
-                    <Button Action="@(() => StartTrial())" LangCode="TrialSt" />
+                    <Label Size="GC.TextSize.Large" Key="TrialN"></Label>
                 }
+
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+
+                    <TextField Width=GC.TextFieldWidth.TextShort
+                                LangCode="Code"
+                                ReadOnly="@(!trialDto.IsNew())"
+                                PageStatus=@ParentStatus
+                                MaxLength="@GetMaxLength(nameof(trialDto.Code))"
+                                Required="@IsRequired(nameof(trialDto.Code))"
+                                Immediate="true"
+                                @bind-Value="@trialDto.Code" />
+
+                    <TextField Width=GC.TextFieldWidth.TextLong
+                                LangCode="Desc"
+                                PageStatus=@ParentStatus
+                                MaxLength="@GetMaxLength(nameof(trialDto.Description))"
+                                Required="@IsRequired(nameof(trialDto.Description))"
+                                Immediate="true"
+                                @bind-Value="@trialDto.Description" />
+                
+                </div>
+                                
+                <TrialParameters TrialDto="@trialDto"
+                                 ReadOnly="@(!trialDto.IsNew())"
+                                 TrialDef="@TrialDef"
+                                 Style="display: flex; flex-wrap: wrap; gap: 10px;"
+                                />
+
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
+                    @if (TrialPending())
+                    {
+                        <Button Action="@(() => StartTrial())" LangCode="TrialSt" />
+                    }
+                </div>
+            }
+
+            @if (ShowProgress())
+            {
                 @if (ShowCancelButton())
                 {
                     <Button Action="@(() => CancelTrial())" LangCode="TrialCn" />
                 }
-            </div>
-
-            @if (ShowProgress())
-            {
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
-                    <MudText>@trialDto.StatusDescription</MudText>
-                    <MudText>@trialDto.TrialCount</MudText>
+                    <TextField Width=GC.TextFieldWidth.TextShort
+                               LangCode="Status"
+                               ReadOnly="true"
+                               @bind-Value="@trialDto.StatusDescription" />
 
+                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                  LangCode="Trials"
+                                  ReadOnly="true"
+                                  @bind-Value="@trialDto.TrialCount" />
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
+                    <TrialCharts Dto="@trialDto"
+                                 Dynamic="true" 
+                                 ShowSummary="false"
+                                 StartChartXAxis = "@_startChartXAxis"/>
+                </div>
+            }
+
+            @if (ShowResults())
+            {
+                <div style="display:flex; flex-wrap:wrap; gap:10px; width:100%; min-width:0;">
+                    <TrialCharts Dto="@trialDto"
+                                 Dynamic="false" 
+                                 ShowSummary="true" />
                 </div>
             }
 
@@ -87,24 +110,30 @@
     [Parameter] public TrialConfigDto TrialConfigDto { get; set; }  
 
     private TrialDto trialDto;
+    private int _startChartXAxis = 0;
     private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
     private HubConnection? _connection;
     private bool isConnecting = false;
+    private bool isResult = false;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             trialDto = await GetAsync<TrialDto>(GetUrlSlash("TrialNew") + Selection.dto.Id, false);
+            trialDto.trialDataPoints ??= new List<TrialDataPointDto>();
+            trialDto.HubCount = 0;
             StateHasChanged();
         }
     }
 
     protected override async Task OnParametersSetAsync() => await GetSignalRConnection(Selection.dto.Id);
 
-    private bool ShowStartButton() => trialDto.Status == (int)GC.TrialStatus.Pending;
+    private bool ShowTrialConfig() => true;
+    private bool TrialPending() => trialDto.Status == (int)GC.TrialStatus.Pending;
     private bool ShowCancelButton() => trialDto.Status == (int)GC.TrialStatus.Running;
     private bool ShowProgress() => trialDto.Status == (int)GC.TrialStatus.Running;
+    private bool ShowResults() => isResult == true;
 
     private async Task StartTrial() => ActionTrial("StartTrial");
     private async Task CancelTrial() => ActionTrial("CancelTrial");
@@ -147,7 +176,6 @@
 
     }
 
-
     private async Task GetSignalRConnection(long trialGroupId)
     {
         if (Selection == null)
@@ -160,7 +188,7 @@
             return;
 
         isConnecting = true;
-        
+
         try
         {
             var url = TrialConfigDto.TrialProgressHubUrl;
@@ -177,11 +205,22 @@
                 .Build();
 
 
-            _connection.On<TrialDto>(
+            _connection.On<TrialDto, List<TrialDataPointDto>>(
                 TrialConfigDto.TrialProgressChanged,
-               dto =>
+               async (dto, dataPoints) =>
                 {
-                    trialDto = dto;
+                    trialDto.Id = dto.Id;
+                    trialDto.Status = dto.Status;
+                    trialDto.StatusDescription = dto.StatusDescription;
+                    trialDto.TrialCount = dto.TrialCount;
+                    trialDto.trialDataPoints.AddRange(dataPoints);
+                    if (trialDto.HubCount != dto.HubCount - 1)
+                        _startChartXAxis = dto.TrialCount - dataPoints.Count;
+                    trialDto.HubCount = dto.HubCount;
+
+                    if (trialDto.Status == (int)GC.TrialStatus.Completed && !isResult)
+                        await LoadRecord(trialDto);
+
                     InvokeAsync(StateHasChanged);
                 });
 
@@ -202,6 +241,12 @@
             isConnecting = false;
         }
 
+    }
+
+    public async Task LoadRecord(TrialDto dto)
+    {
+        trialDto = await GetAsync<TrialDto>(GetUrlSlash("TrialGet") + dto.Id, false);
+        isResult = true;
     }
 
     public async ValueTask DisposeAsync()
