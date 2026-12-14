@@ -5,62 +5,62 @@
 @using FrontendServer.Base._Base;
 
 <DebugInfo FileName="@ComponentName" />
-<div style="height:100%; overflow:auto; @GetDebugBorder("pink")">
+<div style="height:100%; min-height:0; display:flex; flex-direction:column; overflow:hidden; @GetDebugBorder("pink")">
 
-    <table style="min-height:0; table-layout:fixed; width:100%;">
-        <tbody class="mud-table-body">
-            <tr class="XXmud-table-row">
-                @foreach (var record in Selections.Where(x => x.IsSelected))
+    <div style="flex:1; height:0; min-height:0; display:flex; overflow:hidden;">
+
+        @foreach (var record in Selections.Where(x => x.IsSelected))
+        {
+            <div @key="record.Id"
+                 style="flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; padding:1px; background-color:white;">
+
+                @if (record.IsValidation())
                 {
-                var dto = record.dto;
+                    <MudExpansionPanel @key="record"
+                                       Text="@GetValidationLabel(record)"
+                                       Expanded="true"
+                                       Style="padding:1px;"
+                                       Class="@GetValidationClass(record)">
+                        <ChildContent>
+                            <ErrorPanel List="record.Validation.Messages" />
+                        </ChildContent>
+                    </MudExpansionPanel>
+                }
 
-                <td @key="record.Id" style="vertical-align: top; padding: 1px; background-color:white">
+                <MudTabs Class="trial-tabs"
+                         Rounded="true"
+                         Border="true"
+                         Elevation="1"
+                         Outlined="true"
+                         ActivePanelIndex="@GetSelectedTab(record.Id)"
+                         ActivePanelIndexChanged="@(i => _selectedTabs[record.Id] = i)">
 
-                    
-                        @if (record.IsValidation())
-                        {
-                            <MudExpansionPanel @key="record" Text=@GetValidationLabel(record) Expanded=true Style="padding:1px;" Class="@GetValidationClass(record)">
-                                <ChildContent>
-                                    <ErrorPanel List="record.Validation.Messages" />
-                                </ChildContent>
-                            </MudExpansionPanel>
-                        }
+                    <MudTabPanel Text="@GetLabel("TrialSt")">
+                        <Trial3Start Selection="record"
+                                     Refresh="@Refresh"
+                                     ParentStatus="@ParentStatus"
+                                     TrialDef="@TrialDef"
+                                     TrialConfigDto="@TrialConfigDto" />
+                    </MudTabPanel>
 
-                        <MudTabs Class="trial-tabs" 
-                                 Rounded="true"
-                                 Border="true"
-                                 Elevation="1"
-                                 Outlined="true"
-                                 ActivePanelIndex="@GetSelectedTab(record.Id)"
-                                 ActivePanelIndexChanged="@(i => _selectedTabs[record.Id] = i)">
-                            
-                            <MudTabPanel Text="@GetLabel("TrialSt")">
-                                <Trial3Start Selection="record" 
-                                             Refresh="@Refresh"
-                                             ParentStatus="@ParentStatus"
-                                             TrialDef="@TrialDef"
-                                             TrialConfigDto="@TrialConfigDto" />
-                            </MudTabPanel>
+                    <MudTabPanel Text="@GetLabel("Trials")">
+                        <Trial4Trails Selection="record"
+                                      Refresh="@Refresh"
+                                      ParentStatus="@ParentStatus" />
+                    </MudTabPanel>
 
-                            <MudTabPanel Text="@GetLabel("Trials")">
-                                <Trial4Trails Selection="record"
-                                              Refresh="@Refresh"
-                                              ParentStatus="@ParentStatus" />
-                            </MudTabPanel>
+                    <MudTabPanel Text="@GetLabel("TrialGrpSb")">
+                        <Trial5Members Selection="record"
+                                       Refresh="@Refresh"
+                                       ParentStatus="@ParentStatus" />
+                    </MudTabPanel>
 
-                            <MudTabPanel Text="@GetLabel("TrialGrpSb")">
-                                <Trial5Members Selection="record"
-                                               Refresh="@Refresh"
-                                               ParentStatus="@ParentStatus" />
-                            </MudTabPanel>
-                        </MudTabs>
+                </MudTabs>
 
-                </td>
-            }
-            </tr>
-        </tbody>
+            </div>
+        }
 
-    </table>
+    </div>
 </div>
 
 @code {
