@@ -3,8 +3,10 @@
 @inject IDialogService DialogService;
 @inject ConfigService ConfS
 
+<ConfirmNavigation List="listTrails" />
+<DebugInfo FileName="@ComponentName" />
+
 <div style="height:100%; min-height:0; display:flex; flex-direction:column; @GetDebugBorder("yellow")">
-    <DebugInfo FileName="@ComponentName" />
 
     @if (loadStatus.IsError)
     {
@@ -23,7 +25,7 @@
                 <!-- Left Side List -->
                 <MudItem xs="4" Style="height:100%; min-height:0; display:flex; flex-direction:column; max-width:300px;">
                     <MudPaper Elevation="0" Outlined="true" Style="flex:1; min-height:0; overflow:hidden; flex-direction:column;">
-                        <Trial40List List="@list" 
+                        <Trial40List List="@listTrails" 
                                      OnItemSelected="@OnItemSelected" />
                     </MudPaper>
                 </MudItem>
@@ -33,8 +35,8 @@
                 <MudPaper Elevation="0" Outlined="false" Style="flex:1; min-height:0; overflow:hidden; padding-right:20px;">
                     <Trial41Detail Selections="listUtil.Selections"
                                    Refresh="@Refresh"
-                                   ParentStatus="@ParentStatus"
-                                   TrialDef="@TrialDef" />
+                                   PageStatus="@PageStatus"
+                                   FieldDefinitionUtil="@FieldDefinitionUtil" />
                 </MudPaper>
             </MudItem>
         </MudGrid>
@@ -51,11 +53,9 @@
 
 @code {
     [Parameter] public ListModel<TrialGroupDto> Selection { get; set; } = new ListModel<TrialGroupDto>(new TrialGroupDto());
-    [Parameter] public EventCallback Refresh { get; set; }
-    [Parameter] public PageStatus ParentStatus { get; set; }
-    [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
+    [Parameter] public Dictionary<long, List<ListModel<TrialDto>>> TrailDic { get; set; }
 
-    private List<ListModel<TrialDto>> list = new List<ListModel<TrialDto>>();
+    private List<ListModel<TrialDto>> listTrails = new List<ListModel<TrialDto>>();
     private ListUtil<TrialDto> listUtil = new ListUtil<TrialDto>();
     private MudTable<ListModel<TrialDto>> _listTable;
 
@@ -115,7 +115,10 @@
     {
         var response = await PostAsync<_ResponseDto, TrialSearch>(GetUrl("TrialList"), search);
 
-        list.Clear();
+        listTrails.Clear();
+        if (TrailDic != null && TrailDic.ContainsKey(search.TrailGroupId))
+            TrailDic.Remove(search.TrailGroupId);
+       
         List<TrialDto> listX = null;
 
         if (response.StatusCode == HttpStatusCode.OK)
@@ -133,17 +136,17 @@
         else
         {
             listUtil.ShowList = true;
-            foreach (var u in listX)
-            {
-                list.Add(new ListModel<TrialDto>(u));
-            }
+            foreach (var u in listX.OrderByDescending(x => x.Started))
+                listTrails.Add(new ListModel<TrialDto>(u));
+            
+            TrailDic[search.TrailGroupId] = listTrails;
         }
 
-        if (list == null) { } //ToDo probably expired login
+        if (listTrails == null) { } //ToDo probably expired login
         else
         {
-            if (list.Count > 0)
-                LoadRecord(list[0]);
+            if (listTrails.Count > 0)
+                LoadRecord(listTrails[0]);
         }
         StateHasChanged();
     }
@@ -171,9 +174,9 @@
     {
         //Get records to be updated
         var updates = new List<ListModel<TrialDto>>();
-        for (int i = 0; i < list.Count; i++)
+        for (int i = 0; i < listTrails.Count; i++)
         {
-            var rec = list[i];
+            var rec = listTrails[i];
             rec.ResetValidation();
             if (rec.IsUpdateable())
                 updates.Add(rec);
@@ -208,9 +211,9 @@
             List<TrialDto> dtos = JsonConvert.DeserializeObject<List<TrialDto>>(r2.Result.ToString());
 
             var deletes = new List<ListModel<TrialDto>>();
-            for (int i = 0; i < list.Count; i++)
+            for (int i = 0; i < listTrails.Count; i++)
             {
-                var rec = list[i];
+                var rec = listTrails[i];
                 var recU = updates.FirstOrDefault(x => x.Id == rec.Id);
 
                 if (recU == null) continue; 
@@ -237,7 +240,7 @@
             foreach (var rec in deletes)
             {
                 listUtil.Remove(rec);
-                list.Remove(rec);
+                listTrails.Remove(rec);
             }
 
         }
@@ -270,9 +273,9 @@
 
     public async Task<bool> ConfirmNavigationIsOk()
     {
-        for (int i = 0; list != null && i < list.Count; i++)
+        for (int i = 0; listTrails != null && i < listTrails.Count; i++)
         {
-            var dto = list[i];
+            var dto = listTrails[i];
             if (dto.IsLoaded && dto.HasChanged())
                 return false;
         }
@@ -284,7 +287,7 @@
         var dto = await GetAsync<TrialDto>(GetUrl("TrialNew"), false);
         var rec = new ListModel<TrialDto>(dto);
         rec.IsLoaded = true;
-        list.Insert(0, rec);
+        listTrails.Insert(0, rec);
         OnItemSelected(rec);
     }
 

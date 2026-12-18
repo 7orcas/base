@@ -38,21 +38,24 @@
                     <MudTabPanel Text="@GetLabel("TrialSt")">
                         <Trial3Start Selection="record"
                                      Refresh="@Refresh"
-                                     ParentStatus="@ParentStatus"
-                                     TrialDef="@TrialDef"
+                                     PageStatus="@PageStatus"
+                                     FieldDefinitionUtil="@FieldDefinitionUtil"
                                      TrialConfigDto="@TrialConfigDto" />
                     </MudTabPanel>
 
                     <MudTabPanel Text="@GetLabel("Trials")">
                         <Trial4Trails Selection="record"
+                                      TrailDic="@TrailDic"
                                       Refresh="@Refresh"
-                                      ParentStatus="@ParentStatus" />
+                                      PageStatus="@PageStatus" 
+                                      FieldDefinitionUtil="@FieldDefinitionUtil" />
                     </MudTabPanel>
 
                     <MudTabPanel Text="@GetLabel("TrialGrpSb")">
                         <Trial5Members Selection="record"
                                        Refresh="@Refresh"
-                                       ParentStatus="@ParentStatus" />
+                                       PageStatus="@PageStatus" 
+                                       FieldDefinitionUtil="@FieldDefinitionUtil" />
                     </MudTabPanel>
 
                 </MudTabs>
@@ -65,10 +68,8 @@
 
 @code {
     [Parameter] public List<ListModel<TrialGroupDto>> Selections { get; set; } = new List<ListModel<TrialGroupDto>>();
-    [Parameter] public EventCallback Refresh { get; set; }
-    [Parameter] public PageStatus ParentStatus { get; set; }
-    [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
     [Parameter] public TrialConfigDto TrialConfigDto { get; set; }
+    [Parameter] public Dictionary<long, List<ListModel<TrialDto>>> TrailDic { get; set; }
 
     private Dictionary<long, int> _selectedTabs = new();
 

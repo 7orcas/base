@@ -6,6 +6,7 @@
 
 @code {
     [Parameter] public PageStatus? PageStatus { get; set; }
+    [Parameter] public EventCallback Refresh { get; set; } 
     [Parameter] public FieldDefinitionUtil? FieldDefinitionUtil { get; set; } = new FieldDefinitionUtil(null);
 
     public static string loading = "..loading";

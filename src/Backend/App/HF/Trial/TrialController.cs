@@ -206,7 +206,7 @@ namespace Backend.App.HF.Trial
 
         [CrudAtt(GC.CrudCreate)]
         [AuditListAtt(GC.CrudCreate)]
-        [HttpPost("starttrial")]
+        [HttpPost("trialstart")]
         public async Task<IActionResult> StartTrial([FromBody] TrialDto dto)
         {
             var session = HttpContext.Items["session"] as SessionEntHF;
@@ -243,11 +243,11 @@ namespace Backend.App.HF.Trial
 
         [CrudAtt(GC.CrudCreate)]
         [AuditListAtt(GC.CrudCreate)]
-        [HttpPost("canceltrial")]
-        public async Task<IActionResult> CancelTrial([FromBody] TrialDto dto)
+        [HttpPost("trialstop")]
+        public async Task<IActionResult> StopTrial([FromBody] TrialDto dto)
         {
             var session = HttpContext.Items["session"] as SessionEntHF;
-            var result = await _trialService.CancelTrial(session, dto);
+            var result = await _trialService.StopTrial(session, dto);
 
             if (!result)
             {

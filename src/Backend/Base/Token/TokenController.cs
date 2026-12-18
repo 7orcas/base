@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Serilog.Core;
+using Serilog.Events;
 using Superpower.Model;
 using Superpower.Parsers;
 using System.IdentityModel.Tokens.Jwt;
@@ -128,23 +130,39 @@ namespace Backend.Base.Token
         public IActionResult TestToken()
         {
             var authorizationHeader = HttpContext.Request.Headers["Authorization"].ToString();
-            var expiry = DateTime.MinValue;
-            if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer"))
-            {
-                var jwToken = authorizationHeader.Substring("Bearer".Length);
-                var handler = new JwtSecurityTokenHandler();
-                var jwt = handler.ReadJwtToken(jwToken.Trim());
-                expiry = jwt.ValidTo;
-            }
+            var session = HttpContext.Items["session"] as SessionEnt;
 
-            double minutes = (expiry - DateTime.UtcNow).TotalMinutes;
-            var refresh = minutes < 1.5;
-            var r = new _ResponseDto
+            try
             {
-                SuccessMessage = "Ok",
-                Result = refresh
-            };
-            return Ok(r);
+                var expiry = DateTime.MinValue;
+                if (!string.IsNullOrEmpty(authorizationHeader) && authorizationHeader.StartsWith("Bearer"))
+                {
+                    var jwToken = authorizationHeader.Substring("Bearer".Length);
+                    var handler = new JwtSecurityTokenHandler();
+                    var jwt = handler.ReadJwtToken(jwToken.Trim());
+                    expiry = jwt.ValidTo;
+                }
+
+                double minutes = (expiry - DateTime.UtcNow).TotalMinutes;
+                var refresh = minutes < 1.5;
+                var r = new _ResponseDto
+                {
+                    SuccessMessage = "Ok",
+                    Result = refresh
+                };
+                return Ok(r);
+
+            } catch (Exception x)
+            {
+                LogEvent(LogEventLevel.Error,
+                    "TestToken: HasAuth:" + !string.IsNullOrWhiteSpace(authorizationHeader),
+                    session);
+
+                return Ok(new _ResponseDto { 
+                    Valid = false,
+                    ErrorMessage = x.Message
+                });
+            }
         }
 
     }

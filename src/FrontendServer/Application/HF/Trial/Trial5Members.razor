@@ -82,8 +82,6 @@
 
 @code {
     [Parameter] public ListModel<TrialGroupDto> Selection { get; set; } = new ListModel<TrialGroupDto>(new TrialGroupDto());
-    [Parameter] public EventCallback Refresh { get; set; }
-    [Parameter] public PageStatus ParentStatus { get; set; }
 
     private List<ListModel<TrialGroupMemberDto>> List = new List<ListModel<TrialGroupMemberDto>>();
     private MudTable<ListModel<TrialDto>> _listTable;

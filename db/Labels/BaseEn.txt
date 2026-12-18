@@ -99,6 +99,7 @@ LEx,Login Expired|| please log in again.
 BConf,Base Configuration
 Code,Code
 Desc,Description
+Comments,Comments
 Lang,Language
 LangCode,Lang Code
 LangKey,Lang Key
@@ -245,6 +246,7 @@ TrialP,Trial Parameters
 TrialSb,Random Number Trials
 TrialSr,Trial Search
 TrialSt,Start a Trial
+TrialSp,Stop the Trial
 TrialCn,Cancel the Trial
 TrailSd,Started
 TrailF,Finished

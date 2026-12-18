@@ -17,12 +17,12 @@ namespace FrontendServer.Base.DebugConsole
 
         public IReadOnlyList<string> Messages => _messages;
 
-        public void Log(string message)
+        public void Log(string component, string message)
         {
             if (!_configService.IsDebugConsole)
                 return;
 
-            _messages.Add($"{DateTime.Now:HH:mm:ss} - {message}");
+            _messages.Add($"{DateTime.Now:HH:mm:ss.fff} {component, -15} : {message}");
             while (_messages.Count > 100)
                 _messages.RemoveAt(0);
             

@@ -113,7 +113,7 @@
     {
         loadStatus.SetSaving();
 
-        var response = await PostAsync<TrialDto>(GetUrl("StartTrial"), selected.dto);
+        var response = await PostAsync<TrialDto>(GetUrl("TrialStart"), selected.dto);
         var r2 = null as _ResponseDto;
 
         if (response.StatusCode == HttpStatusCode.OK)

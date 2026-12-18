@@ -79,7 +79,7 @@
             SetCrud(permissionNr);
 
         pageStatus.LS = GetLabelService();
-        loadStatus.OnChange += Refresh;
+        loadStatus.OnChange += BasePageRefresh;
     }
 
     //Force an update
@@ -123,9 +123,9 @@
         Action = export 
     });
 
-    private void Refresh() 
+    private void BasePageRefresh() 
     {
-        Console.WriteLine("Refresh called");
+        ConsoleDebug(ComponentName, "BasePage Refresh called");
         StateHasChanged();
     }
 
@@ -136,7 +136,7 @@
     public virtual void Dispose()
     {
         TS.OnThemeChanged -= OnThemeChanged;
-        loadStatus.OnChange -= Refresh;
+        loadStatus.OnChange -= BasePageRefresh;
     }
 
     public async Task<DefinitionDto> GetDefinition(string url)
@@ -188,6 +188,7 @@
     public string GetSelectRowClass(bool selected) => selected ? " selected-row" : "";
     public string GetFirstColumnErrorClass(_BaseDto dto) => dto.IsError ? "first-colum-error" + GetLightDarkClassSuffix() : "";   
     public string GetLightDarkClassSuffix() => TS.IsDarkMode ? "-dark" : "-light";
+    public bool IsServiceUser() => ConfS.Config.User.IsService;
 
     public string GetListColumnErrorClass<T>(ListModel<T> model) where T : _BaseDto
     {
@@ -223,8 +224,12 @@
 
     public void ConsoleDebug(string message)
     {
-        DebugS.Log(message);
+        ConsoleDebug(ComponentName, message);
     }
     
+    private void ConsoleDebug(string component, string message)
+    {
+        DebugS.Log(component, message);
+    }
  
 }

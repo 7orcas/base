@@ -26,25 +26,27 @@
                     <TextField Width=GC.TextFieldWidth.TextShort
                                 LangCode="Code"
                                 ReadOnly="@(!trialDto.IsNew())"
-                                PageStatus=@ParentStatus
+                                PageStatus=@PageStatus
                                 MaxLength="@GetMaxLength(nameof(trialDto.Code))"
                                 Required="@IsRequired(nameof(trialDto.Code))"
                                 Immediate="true"
                                 @bind-Value="@trialDto.Code" />
 
                     <TextField Width=GC.TextFieldWidth.TextLong
-                                LangCode="Desc"
-                                PageStatus=@ParentStatus
+                                LangCode="Comments"
+                                ReadOnly="@(!trialDto.IsNew())"
+                                PageStatus=@PageStatus
                                 MaxLength="@GetMaxLength(nameof(trialDto.Description))"
                                 Required="@IsRequired(nameof(trialDto.Description))"
                                 Immediate="true"
+                                Lines="4"
+                                Resizable="true"
                                 @bind-Value="@trialDto.Description" />
                 
                 </div>
                                 
                 <TrialParameters TrialDto="@trialDto"
                                  ReadOnly="@(!trialDto.IsNew())"
-                                 TrialDef="@TrialDef"
                                  Style="display: flex; flex-wrap: wrap; gap: 10px;"
                                 />
 
@@ -58,9 +60,9 @@
 
             @if (ShowProgress())
             {
-                @if (ShowCancelButton())
+                @if (ShowStopButton())
                 {
-                    <Button Action="@(() => CancelTrial())" LangCode="TrialCn" />
+                    <Button Action="@(() => StopTrial())" LangCode="TrialSp" />
                 }
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
                     <TextField Width=GC.TextFieldWidth.TextShort
@@ -104,9 +106,6 @@
 
 @code {
     [Parameter] public ListModel<TrialGroupDto> Selection { get; set; } = new ListModel<TrialGroupDto>(new TrialGroupDto());
-    [Parameter] public EventCallback Refresh { get; set; }
-    [Parameter] public PageStatus ParentStatus { get; set; }
-    [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
     [Parameter] public TrialConfigDto TrialConfigDto { get; set; }  
 
     private TrialDto trialDto;
@@ -131,18 +130,20 @@
 
     private bool ShowTrialConfig() => true;
     private bool TrialPending() => trialDto.Status == (int)GC.TrialStatus.Pending;
-    private bool ShowCancelButton() => trialDto.Status == (int)GC.TrialStatus.Running;
+    private bool ShowStopButton() => trialDto.Status == (int)GC.TrialStatus.Running;
     private bool ShowProgress() => trialDto.Status == (int)GC.TrialStatus.Running;
     private bool ShowResults() => isResult == true;
 
-    private async Task StartTrial() => ActionTrial("StartTrial");
-    private async Task CancelTrial() => ActionTrial("CancelTrial");
+    private async Task StartTrial() => ActionTrial("TrialStart");
+    private async Task StopTrial() => ActionTrial("TrialStop");
 
     private async Task ActionTrial(string url)
     {
         loadStatus.SetSaving();
         Selection.Validation = null;
-        await Refresh.InvokeAsync();
+
+        if (Refresh.HasDelegate)
+            await Refresh.InvokeAsync();
 
         var response = await PostAsync<TrialDto>(GetUrl(url), trialDto);
         var r2 = null as _ResponseDto;
@@ -165,7 +166,8 @@
             {
                 Validation = r2.Validations[0]
             };
-            await Refresh.InvokeAsync();
+            if (Refresh.HasDelegate)
+                await Refresh.InvokeAsync();
         }
         else if (!string.IsNullOrEmpty(r2?.ErrorMessage))
         {
@@ -192,14 +194,20 @@
         try
         {
             var url = TrialConfigDto.TrialProgressHubUrl;
-            var token = await ConfS.GetToken();
 
-            ConsoleDebug("SignalR connecting");
+            ConsoleDebug($"SignalR connecting, url:" + url);
+
             _connection = new HubConnectionBuilder()
                 .WithUrl(url, options =>
                 {
-                    options.AccessTokenProvider = () =>
-                        Task.FromResult(token);
+                    options.AccessTokenProvider = async () =>
+                    {
+                        ConsoleDebug($"Connecting to SignalR");
+                        await ValidateAccess(); 
+                        var token = await ConfS.GetToken();
+                        ConsoleDebug($"Connected to SignalR");
+                        return token;
+                    };
                 })
                 .WithAutomaticReconnect()
                 .Build();
@@ -233,7 +241,7 @@
         }
         catch (Exception ex)
         {
-            ConsoleDebug("SignalR connect error:" + ex.Message);
+            ConsoleDebug($"SignalR connect error: {ex.Message}");
             Console.WriteLine(ex);
         }
         finally

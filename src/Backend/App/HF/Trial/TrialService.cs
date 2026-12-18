@@ -313,7 +313,7 @@ namespace Backend.App.HF.Trial
             return trial;
         }
 
-        public async Task<bool> CancelTrial(SessionEntHF session, TrialDto dto)
+        public async Task<bool> StopTrial(SessionEntHF session, TrialDto dto)
         {
             var trial = _memoryCache.Get<TrialEnt>(TrialUtil.CacheKey(dto.Id));
 

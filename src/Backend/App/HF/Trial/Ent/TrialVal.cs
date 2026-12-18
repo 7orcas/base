@@ -23,7 +23,7 @@ namespace Backend.App.HF.Trial.Ent
 
             Add(nameof(TrialDto.Description), "Desc")
                 .resetIsRequired()
-                .setMaxLength(100);
+                .setMaxLength(1000);
 
             Add(nameof(TrialDto.trialRunConfigDto.MaxTrials), "TrialMx")
                 .setMinValue(0)
@@ -34,7 +34,7 @@ namespace Backend.App.HF.Trial.Ent
                 .setMaxValue(session.IsService ? 130 : 120);
 
             Add(nameof(TrialDto.trialRunConfigDto.TrialFrequencyMS), "TrialFreq")
-                .setMinValue(session.IsService? 10 : 500)
+                .setMinValue(session.IsService? 10 : 1000)
                 .setMaxValue(10000);
 
             Add(nameof(TrialDto.trialRunConfigDto.NumberFlipsPerTrial), "TrialFlp")

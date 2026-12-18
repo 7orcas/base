@@ -51,35 +51,45 @@
                                                 MaxLength="@GetMaxLength(nameof(dto.Code))"
                                                 Required="@IsRequired(nameof(dto.Code))"
                                                 @bind-Value="@dto.Code"/>
-                                    
+
                                     <TextField Width=GC.TextFieldWidth.TextLong
-                                                LangCode="Desc"
+                                                LangCode="Comments"
                                                 PageStatus=@PageStatus
                                                 MaxLength="@GetMaxLength(nameof(dto.Description))"
                                                 Required="@IsRequired(nameof(dto.Description))"
+                                                Lines="4"
+                                                Resizable="true"
                                                 @bind-Value="@dto.Description"/>
                                 </div>
                                 <div style="display: flex; flex-wrap: wrap; gap: 10px;">
 
-                                    <TextField Width=GC.TextFieldWidth.TextShort
-                                               LangCode="Status"
-                                               ReadOnly="true"
-                                               @bind-Value="@dto.StatusDescription" />
+                                    <DateTimeROField LangCode="TrailSd"
+                                                     Width=GC.TextFieldWidth.TextShort
+                                                     DateTime="@dto.Started" />
+
+                                    @if (@dto.Finished != null)
+                                    {
+                                        <DateTimeROField LangCode="TrailF"
+                                                    Width=GC.TextFieldWidth.TextShort
+                                                    DateTime="@dto.Finished" />
+                                    }
 
                                     <NumericField Width=GC.TextFieldWidth.TextShort
                                                   LangCode="Trials"
                                                   ReadOnly="true"
                                                   @bind-Value="@dto.TrialCount" />
 
-                                    <DateTimeROField LangCode="TrailSd"
-                                                     Width=GC.TextFieldWidth.TextShort
-                                                     DateTime="@dto.Started" />
-
-                                    <DateTimeROField LangCode="TrailF"
-                                                     Width=GC.TextFieldWidth.TextShort
-                                                     DateTime="@dto.Finished" />
+                                    <TextField Width=GC.TextFieldWidth.TextShort
+                                               LangCode="Status"
+                                               ReadOnly="true"
+                                               @bind-Value="@dto.StatusDescription" />
 
                                 </div>
+                                @if (IsServiceUser())
+                                {
+                                    <Version version=dto ShowVersion ="true"/>
+                                }
+
                             </ChildContent>
                         </MudExpansionPanel>
 
@@ -111,7 +121,6 @@
                             <ChildContent>
                                     <TrialParameters TrialDto="@dto"
                                                      ReadOnly="true"
-                                                     TrialDef="@TrialDef"
                                                      Style="display: flex; flex-wrap: wrap; gap: 10px;" />
                             </ChildContent>
                         </MudExpansionPanel>
@@ -134,9 +143,6 @@
 
 @code {
     [Parameter] public List<ListModel<TrialDto>> Selections { get; set; } = new List<ListModel<TrialDto>>();
-    [Parameter] public EventCallback Refresh { get; set; }
-    [Parameter] public PageStatus ParentStatus { get; set; }
-    [Parameter] public FieldDefinitionUtil TrialDef { get; set; }
 
     private const int PercentPlaces = 1;
     private const int ZScorePlaces = 2;

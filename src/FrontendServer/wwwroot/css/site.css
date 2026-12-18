@@ -357,7 +357,11 @@ a, .btn-link {
     max-width: 600px !important;
 }
 
-
+.resizable-textarea textarea {
+    resize: vertical !important;
+    overflow-y: auto !important;
+    min-height: 100px;
+}
 
 
 

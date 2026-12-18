@@ -96,19 +96,19 @@
                         flex:1;
                         display:flex;
                         justify-content:center;
-                        align-items:center;
+                        align-items:flex-start;
                         overflow-y:auto;
                         height:100%;">
 
                         <div style="
                             width:100%;
-                            text-align:center;
+                            text-align:flex-start;
                             font-size:0.8rem;
                             font-family:Consolas, monospace;">
 
                             @foreach (var message in DebugS.Messages.Reverse().Take(ConfS.DebugConsoleLines))
                             {
-                                <div>@message</div>
+                                <div style="white-space: pre;font-family: monospace;">@message</div>
                             }
 
                         </div>
@@ -261,6 +261,6 @@
         _versionNumber = LS.GetLabel("Ver") + ": " + versionDto?.Version ?? "0";
     }
 
-    private int FooterHeight() => ConfS.IsDebugConsole ? 100 : 40;
+    private int FooterHeight() => ConfS.IsDebugConsole ? 200 : 40;
     
 }
