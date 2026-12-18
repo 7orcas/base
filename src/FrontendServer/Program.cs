@@ -2,6 +2,7 @@ using Common;
 using FrontendServer;
 using FrontendServer.Base.Cache;
 using FrontendServer.Base.Config;
+using FrontendServer.Base.DebugConsole;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.Components.Web;
@@ -66,6 +67,8 @@ builder.Services.AddScoped<UrlService>();
 builder.Services.AddScoped<ThemeService>();
 builder.Services.AddScoped<LogoutService>();
 builder.Services.AddScoped<PermissionService>();
+builder.Services.AddScoped<DebugConsoleService>();
+
 
 var app = builder.Build();
 

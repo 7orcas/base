@@ -6,6 +6,7 @@
 
 @code {
     [Parameter] public PageStatus? PageStatus { get; set; }
+    [Parameter] public EventCallback Refresh { get; set; } 
     [Parameter] public FieldDefinitionUtil? FieldDefinitionUtil { get; set; } = new FieldDefinitionUtil(null);
 
     public static string loading = "..loading";
@@ -121,5 +122,5 @@
     public string DarkModeSuffix() => TS.IsDarkMode? "-dark" : "-light";
     public bool IsEditActive => PageStatus == null ? false : PageStatus.IsEditMode;
     public bool IsDeleteActive => PageStatus == null ? false : PageStatus.isCrudD;
-    
+    public string ComponentName => GetType().Name;
 }

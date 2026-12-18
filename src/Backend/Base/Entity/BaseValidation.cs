@@ -1,6 +1,8 @@
 ﻿using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Superpower.Model;
 using System.Net.Mail;
+using System.Reflection;
 using GC = Backend.GlobalConstants;
 
 namespace Backend.Base.Entity
@@ -77,16 +79,97 @@ namespace Backend.Base.Entity
             return null;
         }
 
+        //Assumes nested properties are unique in the object graph.
+        //If there are multiple properties with the same name, it will return the first one found.
+        //If not unique the validation name should be the full path to the property, e.g. "trialRunConfigDto.MaxTrials"
+        private static PropertyInfo? GetNestedProperty(Type type, string propertyName)
+        {
+
+            // Handle collections
+            if (type.IsGenericType &&
+                typeof(System.Collections.IEnumerable).IsAssignableFrom(type))
+            {
+                var elementType = type.GetGenericArguments()[0];
+                return GetNestedProperty(elementType, propertyName);
+            }
+
+            // Direct match
+            var prop = type.GetProperty(propertyName);
+            if (prop != null)
+                return prop;
+
+            // Search child objects
+            foreach (var p in type.GetProperties())
+            {
+                if (p.PropertyType.IsClass &&
+                    p.PropertyType != typeof(string))
+                {
+                    prop = GetNestedProperty(p.PropertyType, propertyName);
+                    if (prop != null)
+                        return prop;
+                }
+            }
+
+            return null;
+        }
+
+        private static object? GetNestedValue(object? obj, string propertyName)
+        {
+            if (obj == null)
+                return null;
+
+            // Handle collections
+            if (obj is System.Collections.IEnumerable collection && obj is not string)
+            {
+                foreach (var item in collection)
+                {
+                    var value = GetNestedValue(item, propertyName);
+
+                    if (value != null)
+                        return value;
+                }
+
+                return null;
+            }
+
+            // Direct match
+            var property = obj.GetType().GetProperty(propertyName);
+            if (property != null)
+                return property.GetValue(obj);
+
+            // Search child objects
+            foreach (var prop in obj.GetType().GetProperties())
+            {
+                if (prop.PropertyType == typeof(string))
+                    continue;
+
+                // Skip primitive/value types
+                if (prop.PropertyType.IsPrimitive ||
+                    prop.PropertyType.IsEnum ||
+                    prop.PropertyType.IsValueType)
+                    continue;
+
+                var child = prop.GetValue(obj);
+                var value = GetNestedValue(child, propertyName);
+
+                if (value != null)
+                    return value;
+            }
+
+            return null;
+        }
+
+
         private async Task ValidateInternal(T dto, T? currentDto)
         {
             foreach (var info in validations)
             {
-                var property = typeof(T).GetProperty(info.Name);
+                var property = GetNestedProperty(typeof(T), info.Name);
 
                 if (property == null)
                     throw new Exception("Validation name is null:" + info.Name);
 
-                var value = property.GetValue(dto);
+                var value = GetNestedValue(dto, info.Name);
                 var valueS = null as string;
                 int? valueI = null;
 

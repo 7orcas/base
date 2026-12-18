@@ -1,4 +1,6 @@
+using Backend.App.HF.Trial.TrialGroup.Ent;
 using Common.Validator;
+using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +11,7 @@ using System.Text;
 using System.Transactions;
 using GC = Backend.GlobalConstants;
 
-namespace Backend.App.HF.TrialGroup
+namespace Backend.App.HF.Trial.TrialGroup
 {
     /// <summary>
     /// Manage loading and processing trialgroups
@@ -20,13 +22,16 @@ namespace Backend.App.HF.TrialGroup
     public class TrialGroupService: BaseService, TrialGroupServiceI
     {
         private readonly TrialGroupRepoI _trialGroupRepo;
+        private readonly TrialRepoI _trialRepo;
 
 
         public TrialGroupService(IServiceProvider serviceProvider, 
-            TrialGroupRepoI trialGroupRepo) 
+            TrialGroupRepoI trialGroupRepo,
+            TrialRepoI trialRepo) 
             : base(serviceProvider) 
         { 
             _trialGroupRepo = trialGroupRepo;
+            _trialRepo = trialRepo;
         }
 
 
@@ -36,7 +41,7 @@ namespace Backend.App.HF.TrialGroup
         /// <param name="session"></param>
         /// <param name="search"></param>
         /// <returns></returns>
-        public async Task<List<TrialGroupEnt>> GetTrialGroupList(SessionEnt session, TrialGroupSearch search)
+        public async Task<List<TrialGroupEnt>> GetTrialGroupList(SessionEntHF session, TrialGroupSearch search)
         {
             return await _trialGroupRepo.GetList(session, search);
         }
@@ -47,15 +52,61 @@ namespace Backend.App.HF.TrialGroup
         /// <param name="session"></param>
         /// <param name="entities"></param>
         /// <returns></returns>
-        public List<TrialGroupDto> Populate(SessionEnt session, List<TrialGroupEnt> entities)
+        public async Task<List<TrialGroupDto>> Populate(SessionEntHF session, List<TrialGroupEnt> entities)
         {
             var list = new List<TrialGroupDto>();
+            foreach (var entity in entities)
+            {
+                var dto = await Populate(session, entity);
+                list.Add(dto);
+            }
+
+            return list;
+        }
+
+        /// <summary>
+        /// Return a list of trialgroup members
+        /// </summary>
+        /// <param name="session"></param>
+        /// <param name="trialGroupId"></param>
+        /// <returns></returns>
+        public async Task<List<TrialGroupMemberEnt>> GetTrialGroupMembers(SessionEntHF session, long trialGroupId)
+        {
+            return await _trialGroupRepo.GetMembers(session, trialGroupId);
+        }
+
+        /// <summary>
+        /// Populate the dto's for a list of trialgroup memebers
+        /// </summary>
+        /// <param name="session"></param>
+        /// <param name="entities"></param>
+        /// <returns></returns>
+        public List<TrialGroupMemberDto> Populate(SessionEntHF session, List<TrialGroupMemberEnt> entities)
+        {
+            var list = new List<TrialGroupMemberDto>();
             foreach (var entity in entities)
                 list.Add(Populate(session, entity));
 
             return list;
         }
 
+        /// <summary>
+        /// Populate a dto for a trialgroup member
+        /// </summary>
+        /// <param name="session"></param>
+        /// <param name="entity"></param>
+        /// <returns></returns>
+        public TrialGroupMemberDto Populate(SessionEntHF session, TrialGroupMemberEnt entity)
+        {
+            return new TrialGroupMemberDto
+            {
+                Id = entity.Id,
+                TrialGroupId = entity.TrialGroupId,
+                UserName = entity.UserName,
+                Email = entity.Email,
+                IsAdmin = entity.IsAdmin
+            };
+        }
 
         /// <summary>
         /// Return the specific trialgroup for the passed in id
@@ -73,8 +124,9 @@ namespace Backend.App.HF.TrialGroup
         /// <param name="session"></param>
         /// <param name="entity"></param>
         /// <returns></returns>
-        public TrialGroupDto Populate(SessionEnt session, TrialGroupEnt entity)
+        public async Task<TrialGroupDto> Populate(SessionEntHF session, TrialGroupEnt entity)
         {
+            var count = await _trialRepo.GetCount(session, entity.Id, (int)GC.TrialStatus.Running);
             return new TrialGroupDto
             {
                 Id = entity.Id,
@@ -83,6 +135,7 @@ namespace Backend.App.HF.TrialGroup
                 IsActive = entity.IsActive,
                 Version = entity.Version,
                 Updated = entity.Updated,
+                IsRunning = count > 0
             };
         }
 
@@ -91,7 +144,7 @@ namespace Backend.App.HF.TrialGroup
         /// </summary>
         /// <param name="session"></param>
         /// <returns></returns>
-        public async Task<DefinitionDto> GetDefinition(SessionEnt session)
+        public async Task<DefinitionDto> GetDefinition(SessionEntHF session)
         {
             var validator = new TrialGroupVal(session, _trialGroupRepo);
             return validator.GetDefinition();
@@ -103,7 +156,7 @@ namespace Backend.App.HF.TrialGroup
         /// <param name="session"></param>
         /// <param name="dtos"></param>
         /// <returns></returns>
-        public async Task<List<ValidationDto>> ValidateTrialGroups(SessionEnt session, List<TrialGroupDto> update)
+        public async Task<List<ValidationDto>> ValidateTrialGroups(SessionEntHF session, List<TrialGroupDto> update)
         {
             var validator = new TrialGroupVal(session, _trialGroupRepo);
             var vals = new List<ValidationDto>();
@@ -127,7 +180,7 @@ namespace Backend.App.HF.TrialGroup
         /// <param name="session"></param>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public async Task<TrialGroupEnt?> GetTrialGroupOrCreate(SessionEnt session, TrialGroupDto dto)
+        public async Task<TrialGroupEnt?> GetTrialGroupOrCreate(SessionEntHF session, TrialGroupDto dto)
         {
             //No action required
             if (dto.IsNew() && dto.IsDelete)
@@ -152,7 +205,7 @@ namespace Backend.App.HF.TrialGroup
         /// <param name="trialGroup"></param>
         /// <param name="dto"></param>
         /// <returns></returns>
-        public async Task<TrialGroupEnt> UpdateTrialGroup(SessionEnt session, TrialGroupEnt trialGroup, TrialGroupDto dto)
+        public async Task<TrialGroupEnt> UpdateTrialGroup(SessionEntHF session, TrialGroupEnt trialGroup, TrialGroupDto dto)
         {
             return await _trialGroupRepo.Update(session, trialGroup, dto);
         }
@@ -163,7 +216,7 @@ namespace Backend.App.HF.TrialGroup
         /// </summary>
         /// <param name="session"></param>
         /// <returns></returns>
-        public async Task<TrialGroupDto?> NewTrialGroup(SessionEnt session)
+        public async Task<TrialGroupDto?> NewTrialGroup(SessionEntHF session)
         {
             var ent = new TrialGroupEnt()
             {
@@ -175,7 +228,7 @@ namespace Backend.App.HF.TrialGroup
                 Version = GC.NewRecordVersion,
             };
 
-            return Populate(session, ent);
+            return await Populate(session, ent);
         }
     }
 }

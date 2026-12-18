@@ -14,6 +14,7 @@
 @inject HttpService HS
 @inject ThemeService TS
 @inject UrlService UrlS
+@inject DebugConsoleService DebugS
 
 @code {
     [Inject] protected IJSRuntime JS { get; set; }
@@ -78,7 +79,7 @@
             SetCrud(permissionNr);
 
         pageStatus.LS = GetLabelService();
-        loadStatus.OnChange += Refresh;
+        loadStatus.OnChange += BasePageRefresh;
     }
 
     //Force an update
@@ -122,9 +123,9 @@
         Action = export 
     });
 
-    private void Refresh() 
+    private void BasePageRefresh() 
     {
-        Console.WriteLine("Refresh called");
+        ConsoleDebug(ComponentName, "BasePage Refresh called");
         StateHasChanged();
     }
 
@@ -135,7 +136,7 @@
     public virtual void Dispose()
     {
         TS.OnThemeChanged -= OnThemeChanged;
-        loadStatus.OnChange -= Refresh;
+        loadStatus.OnChange -= BasePageRefresh;
     }
 
     public async Task<DefinitionDto> GetDefinition(string url)
@@ -187,6 +188,7 @@
     public string GetSelectRowClass(bool selected) => selected ? " selected-row" : "";
     public string GetFirstColumnErrorClass(_BaseDto dto) => dto.IsError ? "first-colum-error" + GetLightDarkClassSuffix() : "";   
     public string GetLightDarkClassSuffix() => TS.IsDarkMode ? "-dark" : "-light";
+    public bool IsServiceUser() => ConfS.Config.User.IsService;
 
     public string GetListColumnErrorClass<T>(ListModel<T> model) where T : _BaseDto
     {
@@ -218,6 +220,16 @@
     public bool Contains<T>(ListModel<T> model, List<ListModel<T>> selections) where T : _BaseDto
     {
         return selections.Any(x => x.Id == model.Id);
+    }
+
+    public void ConsoleDebug(string message)
+    {
+        ConsoleDebug(ComponentName, message);
+    }
+    
+    private void ConsoleDebug(string component, string message)
+    {
+        DebugS.Log(component, message);
     }
  
 }

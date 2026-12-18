@@ -14,6 +14,7 @@
               OnKeyDown="@OnKeyDown"
               OnKeyUp="@OnKeyUp"
               Immediate="@Immediate"
+              Lines="@Lines"
               Value="@Value"
               ValueChanged="@ValueChanged"
               ValueExpression="@ValueExpression"
@@ -26,6 +27,8 @@
     [Parameter] public bool ReadOnly { get; set; } = false;
     [Parameter] public bool Immediate { get; set; } = false;
     [Parameter] public bool Required { get; set; } = false;
+    [Parameter] public bool Resizable { get; set; } = false;
+    [Parameter] public int Lines { get; set; } = 1;
     [Parameter] public string Value { get; set; }
     [Parameter] public InputType InputType { get; set; } = InputType.Text;
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
@@ -53,6 +56,9 @@
             clazz += " red-border";
 
         clazz += " text-field text-field-" + GetWidthPx(Width) + " ";
+
+        if (Resizable)
+            clazz += " resizable-textarea ";
 
         return clazz;
     }

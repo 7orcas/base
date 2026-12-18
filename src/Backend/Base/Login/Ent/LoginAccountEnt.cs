@@ -29,22 +29,6 @@ namespace Backend.Base.Login.Ent
         public LoginEnt Login { get; set; }
 
         public bool IsService() => LoginId == GC.ServiceLoginId;
-
-        /*
-         * Special service account
-         * Account does not have to be in the database
-         */
-        public static LoginAccountEnt GetServiceAccount(int orgNr)
-        {
-            return new LoginAccountEnt
-            {
-                Id = GC.ServiceAccountId,
-                LoginId = GC.ServiceLoginId,
-                OrgNr = orgNr,
-                Lastlogin = DateTime.Now,
-                IsActive = true,
-                IsAdmin = true,
-            };
-        }
+        
     }
 }

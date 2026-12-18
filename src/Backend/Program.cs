@@ -45,7 +45,7 @@ ZRateLimiter.Use(app);
 ZMiddleware.Configure(app);
 ZLogging.ConfigureRequests(app);
 ZVersionApi.Use(app);
-Backend.Program.App.HF.ZHubApp.Configure(app);
+Backend.Program.App.HF.ZSignalRHubApp.Configure(app);
 
 
 if (!app.Environment.IsProduction())
@@ -67,6 +67,7 @@ ZAppSettings.BasePath(app);
 QuestPDF.Settings.License = LicenseType.Community;
 
 ZServicesBase.RunOnStartup(app);
+Backend.Program.App.HF.ZServicesApp.RunOnStartup(app);
 app.Run();
 
 

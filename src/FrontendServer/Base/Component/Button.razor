@@ -1,0 +1,27 @@
+﻿@inherits BaseComponent
+
+@using MudBlazor
+@using GC = FrontendServer.GlobalConstants;
+
+<MudButton OnClick="@Action">
+    <div class="@GetButtonClass() label label-no-link">
+        <Label Key="@LangCode"
+               Size="GC.TextSize.ButtonText"
+               HideTooltip=true>
+        </Label>
+    </div>
+</MudButton>
+
+
+@code {
+    [Parameter] public string LangCode { get; set; }
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public Func<Task>? Action { get; set; }
+
+    private string GetButtonClass()
+    {
+        return $" {Class} generic-button generic-button{DarkModeSuffix()}";
+    }
+
+
+}

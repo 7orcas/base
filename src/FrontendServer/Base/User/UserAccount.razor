@@ -4,7 +4,8 @@
 @using MudBlazor
 @using GC = FrontendServer.GlobalConstants;
 
-<div style="display:flex; flex-wrap:wrap; gap:20px;">
+<DebugInfo FileName="@ComponentName" />
+<div style="display:flex; flex-wrap:wrap; gap:20px; @GetDebugBorder("green")">
 
     <div class="accout-details" style="flex:0 0 100%; display:flex; flex-wrap:wrap; gap:20px; align-items:center;">
         <NumericField LangCode="OrgNr"

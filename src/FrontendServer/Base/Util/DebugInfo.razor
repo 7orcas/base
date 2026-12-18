@@ -1,0 +1,17 @@
+﻿@if (IsFileName())
+{
+    <div style="color:red;background-color:white;border:solid 1px">
+        @FileName
+    </div>
+}
+
+@inject ConfigService ConfS
+@code {
+
+    [Parameter] public string FileName { get; set; }
+
+    private bool IsFileName()
+    {
+        return ConfS != null && ConfS.IsDebugMode;
+    }
+}

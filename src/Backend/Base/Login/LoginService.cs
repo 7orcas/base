@@ -214,11 +214,7 @@ namespace Backend.Base.Login
                 }
                 
 
-                LoginAccountEnt? account = null;
-                if (ServiceAccount != null && login.IsService())
-                    account = LoginAccountEnt.GetServiceAccount(request.Org);
-                else
-                    account = await _loginRepo.GetAccount(login.Id, request.Org);
+                LoginAccountEnt? account = await _loginRepo.GetAccount(login.Id, request.Org);
 
                 //Validate account
                 if (account == null)

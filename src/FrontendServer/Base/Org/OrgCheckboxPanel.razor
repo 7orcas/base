@@ -30,7 +30,6 @@ var checkboxes = new[]
 
 @code {
     [Parameter] public OrgDto Dto { get; set; } 
-    [Parameter] public EventCallback Refresh { get; set; }
         
     private record CheckboxItem(
         string Label,

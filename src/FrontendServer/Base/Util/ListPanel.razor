@@ -4,9 +4,10 @@
 @using GC = FrontendServer.GlobalConstants;
 @using FrontendServer.Base._Base;
 
-<div style="height:100%; display:flex; flex-direction:column; min-height:0;">
+<div style="height:100%; display:flex; flex-direction:column; min-height:0; @GetDebugBorder("blue")">
+    <DebugInfo FileName="@ComponentName" />
 
-    <MudTable Style="@($"flex:1; min-height:0; table-layout:fixed; width:100%; {@GetDebugBorder("blue")}")"
+    <MudTable Style="@($"flex:1; min-height:0; table-layout:fixed; width:100%;")"
               T="ListModel<TDto>"
               @ref="_tableRef"
               Items="@List"
@@ -22,7 +23,10 @@
         <ColGroup>
             <col style="width:1%;" />
             <col style="width:69%;" />
-            <col style="width:30%;" />
+            @if (ShowActive)
+            {
+                <col style="width:30%;" />
+            }
         </ColGroup>
         <HeaderContent>
             <MudTh></MudTh>
@@ -46,7 +50,10 @@
                     }
                 </div>
             </MudTh>
-            <MudTh><Label Key="Active" /></MudTh>
+            @if (ShowActive)
+            {
+                <MudTh><Label Key="Active" /></MudTh>
+            }
         </HeaderContent>
         <RowTemplate>
             <MudTd Style="padding:0px; border-right: none;"
@@ -73,9 +80,12 @@
                     @GetCode(context)
                 }
             </MudTd>
-            <MudTd DataLabel="Active">
-                <MudCheckBox T="bool" ReadOnly="@(!IsEditActive)" @bind-Value="context.IsActive" />
-            </MudTd>
+            @if (ShowActive)
+            {
+                <MudTd DataLabel="Active">
+                    <MudCheckBox T="bool" ReadOnly="@(!IsEditActive)" @bind-Value="context.IsActive" />
+                </MudTd>
+            }
         </RowTemplate>
     </MudTable>
 
@@ -87,6 +97,7 @@
     [Parameter] public bool IsEditCode { get; set; } = false;
     [Parameter] public bool IsEditCodeNew { get; set; } = false;
     [Parameter] public bool IsEditActive { get; set; } = false;
+    [Parameter] public bool ShowActive { get; set; } = true;
     [Parameter] public EventCallback<MudTable<ListModel<TDto>>> TableRefChanged { get; set; }
 
 

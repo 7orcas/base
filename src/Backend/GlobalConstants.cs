@@ -94,7 +94,6 @@ namespace Backend
 
         //Service
         public const long ServiceLoginId             = -1L;
-        public const long ServiceAccountId           = -1L;
         public const string ServiceUsername          = "$";
         public const string ServiceAccountName       = "Service";
 
@@ -103,6 +102,7 @@ namespace Backend
         public const int MfaOptionalEachDay   = 1;
         public const int MfaRequiredEachLogin = 2;
         public const int MfaRequiredEachDay   = 3;
+
 
     }
 }

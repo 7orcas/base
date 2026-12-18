@@ -1,0 +1,155 @@
+@inherits BasePage
+@inject NavigationManager NavigationManager
+
+<div style="height:100%; overflow:auto;@GetDebugBorder("pink")">
+    <DebugInfo FileName="@ComponentName" />
+
+    <table style="flex:1; min-height:0; table-layout:fixed; width:100%;">
+        <tbody class="mud-table-body">
+            <tr class="XXmud-table-row">
+                @foreach (var record in Selections.Where(x => x.IsSelected))
+                {
+                var dto = record.dto;
+
+                <td @key="record.Id" style="vertical-align: top; padding: 1px; background-color:white">
+
+                    <MudExpansionPanels MultiExpansion="true">
+
+                        @if (record.IsValidation())
+                        {
+                            <MudExpansionPanel @key="record" Text=@GetValidationLabel(record) Expanded=true Style="padding:1px;" Class="@GetValidationClass(record)">
+                                <ChildContent>
+                                    <ErrorPanel List="record.Validation.Messages" />
+                                </ChildContent>
+                            </MudExpansionPanel>
+                        }
+
+                        <MudExpansionPanel Text=@GetLabel("Trial") Expanded="true">
+                            <TitleContent>
+                                <div class="expansion-title">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                            <Label Size="GC.TextSize.Normal" Key="Trial"></Label>
+
+                                        <div style="display:flex; gap:12px; align-items:center; margin-right:10px;">
+                                            <CheckboxField Width=GC.TextFieldWidth.TextShort
+                                                            Class="delete-checkbox"
+                                                            LangCode="Delete"
+                                                            ReadOnly="!IsDeleteActive"
+                                                            @bind-Value="dto.IsDelete"
+                                                            @bind-Value:after="OnDeleteChanged" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </TitleContent>
+                            <ChildContent>
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                    
+                                    <TextField Width=GC.TextFieldWidth.TextShort
+                                                LangCode="Code"
+                                                ReadOnly="!dto.IsNew()"
+                                                PageStatus=@PageStatus
+                                                MaxLength="@GetMaxLength(nameof(dto.Code))"
+                                                Required="@IsRequired(nameof(dto.Code))"
+                                                @bind-Value="@dto.Code"/>
+
+                                    <TextField Width=GC.TextFieldWidth.TextLong
+                                                LangCode="Comments"
+                                                PageStatus=@PageStatus
+                                                MaxLength="@GetMaxLength(nameof(dto.Description))"
+                                                Required="@IsRequired(nameof(dto.Description))"
+                                                Lines="4"
+                                                Resizable="true"
+                                                @bind-Value="@dto.Description"/>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+
+                                    <DateTimeROField LangCode="TrailSd"
+                                                     Width=GC.TextFieldWidth.TextShort
+                                                     DateTime="@dto.Started" />
+
+                                    @if (@dto.Finished != null)
+                                    {
+                                        <DateTimeROField LangCode="TrailF"
+                                                    Width=GC.TextFieldWidth.TextShort
+                                                    DateTime="@dto.Finished" />
+                                    }
+
+                                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                                  LangCode="Trials"
+                                                  ReadOnly="true"
+                                                  @bind-Value="@dto.TrialCount" />
+
+                                    <TextField Width=GC.TextFieldWidth.TextShort
+                                               LangCode="Status"
+                                               ReadOnly="true"
+                                               @bind-Value="@dto.StatusDescription" />
+
+                                </div>
+                                @if (IsServiceUser())
+                                {
+                                    <Version version=dto ShowVersion ="true"/>
+                                }
+
+                            </ChildContent>
+                        </MudExpansionPanel>
+
+                        <MudExpansionPanel Text=@GetLabel("TrialR") Expanded="@OpenResults(dto)">
+                            <TitleContent>
+                                <div class="expansion-title">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <Label Size="GC.TextSize.Normal" Key="TrialR"></Label>
+                                    </div>
+                                </div>
+                            </TitleContent>
+                            <ChildContent>
+                                <div style="display:flex; flex-wrap:wrap; gap:10px; width:100%; min-width:0;">
+                                    <TrialCharts Dto="@dto" 
+                                                 Dynamic="false" 
+                                                 ShowSummary="true"/>
+                                </div>
+                            </ChildContent>
+                        </MudExpansionPanel>
+
+                        <MudExpansionPanel Text=@GetLabel("TrialP") Expanded="false">
+                            <TitleContent>
+                                <div class="expansion-title">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <Label Size="GC.TextSize.Normal" Key="TrialP"></Label>
+                                    </div>
+                                </div>
+                            </TitleContent>
+                            <ChildContent>
+                                    <TrialParameters TrialDto="@dto"
+                                                     ReadOnly="true"
+                                                     Style="display: flex; flex-wrap: wrap; gap: 10px;" />
+                            </ChildContent>
+                        </MudExpansionPanel>
+
+                    </MudExpansionPanels>
+                </td>
+            }
+            </tr>
+        </tbody>
+
+    </table>
+</div>
+
+@using System.Net
+@using MudBlazor
+@using FrontendServer.Base.Util
+@using GC = FrontendServer.GlobalConstants;
+@using FrontendServer.Base._Base;
+@using Newtonsoft.Json;
+
+@code {
+    [Parameter] public List<ListModel<TrialDto>> Selections { get; set; } = new List<ListModel<TrialDto>>();
+
+    private const int PercentPlaces = 1;
+    private const int ZScorePlaces = 2;
+
+    private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
+    private bool OpenResults(TrialDto dto) => dto.Status == (int)GC.TrialStatus.Completed;
+    private string FormatPercentage(double value) => (value).ToString("F" + PercentPlaces) + "%";
+    private string FormatZScore(double value) => (value).ToString("F" + ZScorePlaces);
+
+}

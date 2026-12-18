@@ -1,0 +1,33 @@
+﻿@inherits BaseComponent
+
+@using System.Linq.Expressions
+@using MudBlazor
+@using GC = FrontendServer.GlobalConstants;
+
+<MudTextField Style="@GetStyle()"
+              Class="@GetClassLocal()"
+              ReadOnly="true"
+              Value="@GetDateTime()"
+              Label="@label"
+              Variant="@MudVariant"/>
+
+@code {
+    [Parameter] public string LangCode { get; set; }
+    [Parameter] public DateTimeOffset? DateTime { get; set; }
+    [Parameter] public GC.TextFieldWidth Width { get; set; } = GC.TextFieldWidth.TextMedium;
+
+    private string label = "loading..";
+    protected override void OnInitialized() => label = GetLabel(LangCode);
+
+    private string GetDateTime()
+    {
+        return DateTime?.ToString(GC.Date_TS_Format) ?? "";
+    }
+
+    private string GetClassLocal()
+    {
+        var clazz = GetClass(true);
+        clazz += " text-field text-field-" + GetWidthPx(Width) + " ";
+        return clazz;
+    }
+}

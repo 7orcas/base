@@ -1,0 +1,3 @@
+Translate the second field into Germany​‌
+The || is used to show a ,​‌
+Keep the || as a comma in the translation

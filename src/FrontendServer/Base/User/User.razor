@@ -5,6 +5,7 @@
 @attribute [Authorize]
 
 <ConfirmNavigation List="list" />
+<DebugInfo FileName="@ComponentName" />
 
 <div style="height:100%; display:flex; flex-direction:column; @GetDebugBorder("yellow")">
 
@@ -26,7 +27,8 @@
     else
     {
         <Loading LoadStatus=@loadStatus />
-        
+
+        <DebugInfo FileName="MudGrid" />
         <MudGrid Class="no-wrap-grid" Spacing="0" Style="@($"flex:1; min-height:0; height:0;{GetDebugBorder("orange")}")">
 
             @if (listUtil.ShowList)

@@ -1,0 +1,55 @@
+﻿@inherits BaseComponent
+
+@using System.Linq.Expressions
+@using MudBlazor
+@using GC = FrontendServer.GlobalConstants;
+
+<MudDatePicker Style="@GetStyle()"
+               Class="@GetClassLocal()"
+               @ref="_dateField"
+               Date="@(DateTime?.DateTime)"
+               DateChanged="@OnDateChanged"
+               ReadOnly="@IsReadOnly"
+               DateFormat="@GC.Date_TS_Format"
+               Label="@label"
+               Variant="@MudVariant" 
+               Clearable="@(!IsReadOnly)" />
+
+@code {
+    [Parameter] public string LangCode { get; set; }
+    [Parameter] public bool ReadOnly { get; set; } = false;
+    [Parameter] public bool Required { get; set; } = false;
+    [Parameter] public DateTimeOffset? DateTime { get; set; }
+    [Parameter] public EventCallback<DateTimeOffset?> DateChanged { get; set; }
+
+    private string label = "loading..";
+    protected override void OnInitialized() => label = GetLabel(LangCode);
+
+    private bool IsReadOnly => ReadOnly ? true : !IsEditMode();
+
+    private MudDatePicker _dateField;
+    
+    private async Task OnDateChanged(DateTime? value)
+    {
+        DateTime = value.HasValue? new DateTimeOffset(value.Value) : null;
+        await DateChanged.InvokeAsync(DateTime);
+    }
+    
+    public Task FocusAsync()
+    {                   
+        var vt = _dateField?.FocusAsync() ?? default(ValueTask);
+        return vt.AsTask();
+    }
+
+    private string GetClassLocal()
+    {
+        var clazz = GetClass(IsReadOnly);
+
+        if (!ReadOnly && IsEditMode() && Required)
+            clazz += " red-border";
+
+        clazz += " text-field text-field-330 ";
+
+        return clazz;
+    }
+}

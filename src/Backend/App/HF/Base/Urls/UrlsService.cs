@@ -60,7 +60,9 @@ namespace Backend.App.HF.Base.Urls
             {
                 Add(urls, "TrialDef", "Trial/def");
                 Add(urls, "TrialNew", "Trial/new");
-                Add(urls, "StartTrial", "Trial/starttrial");
+                Add(urls, "TrialStart", "Trial/trialstart");
+                Add(urls, "TrialStop", "Trial/trialstop");
+                Add(urls, "TrialUpdate", "Trial/update");
             }
 
             if (session.IsUserPermission(GC.PerTrialGroup))
@@ -68,6 +70,7 @@ namespace Backend.App.HF.Base.Urls
                 Add(urls, "TrialGroupSearch", "TrialGroup/search");
                 Add(urls, "TrialGroupList", "TrialGroup/list");
                 Add(urls, "TrialGroupGet", "TrialGroup/get");
+                Add(urls, "TrialGroupMemberGet", "TrialGroup/getmembers");
             }
 
             if (session.IsUserPermissionUpdate(GC.PerTrialGroup))

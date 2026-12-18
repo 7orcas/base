@@ -1,0 +1,11 @@
+.charts-wrapper {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+}
+
+.chart-container {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+}

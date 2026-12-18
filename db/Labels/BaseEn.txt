@@ -99,6 +99,7 @@ LEx,Login Expired|| please log in again.
 BConf,Base Configuration
 Code,Code
 Desc,Description
+Comments,Comments
 Lang,Language
 LangCode,Lang Code
 LangKey,Lang Key
@@ -236,10 +237,31 @@ TextDN,None
 TextDO,Comma (OR)
 Unaccent,Accent Insensitive Search
 Diffs,Differences
+Group,Group
+Status,Status
 Trial,Trial
 Trials,Trials
+TrialN,New Trial
+TrialP,Trial Parameters
 TrialSb,Random Number Trials
 TrialSr,Trial Search
+TrialSt,Start a Trial
+TrialSp,Stop the Trial
+TrialCn,Cancel the Trial
+TrailSd,Started
+TrailF,Finished
+TrialR,Trial Results
+TrialRc,Number of Trials
+TrialRp,Percentage of Ones
+TrialRz,Z-Score
+TrialRzA,Absoulte Z-Score
+TrailRan,Randomness
+TrialMnx,Maximum number of minutes
+TrialMnC,Max. minutes (if 0 then ignored)
+TrialMx,Maximum number of trials
+TrialMxC,Max. trials (if 0 then ignored)
+TrialFreq,Trial Frequency (Milliseconds)
+TrialFlp,Flips Per Trial
 TrialGrp,Trial Group
 TrialsGrp,Trial Groups
 TrialGrpSb,People in this group
@@ -251,5 +273,11 @@ TrialSt3,Failed
 TrialSt4,Unknown
 TrialEr1,Trial not found
 TrialEr2,Trial did not start
+TrialEr3,Only one trial can be running at a time
+TrialEr4,Trial could not be cancelled
 Members,Members
+DebugM,Debug Mode
+DebugB,Debug Border
+DebugC,Debug Console
+DebugCL,Debug Console Lines
 <LAST>,<LAST LINE>

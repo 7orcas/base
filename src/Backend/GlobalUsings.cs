@@ -48,8 +48,11 @@ global using Backend.Program.App.HF;
 global using System.Diagnostics;
 global using Dapper;
 
+global using Backend.App.HF.Base.Startup;
+global using Backend.App.HF.Base.Org.Ent;
+global using Backend.App.HF.Base.Session.Ent;
 global using Backend.App.HF.Trial;
 global using Backend.App.HF.Trial.Ent;
-global using Backend.App.HF.TrialGroup;
-global using Backend.App.HF.TrialGroup.Ent;
+global using Backend.App.HF.Trial.TrialGroup;
+global using Backend.App.HF.Trial.TrialGroup.Ent;
 //INSERT_GENERATED_CODE_HERE

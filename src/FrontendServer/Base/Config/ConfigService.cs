@@ -1,6 +1,4 @@
-﻿using Common.DTO.Base;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
-using Microsoft.Extensions.Caching.Memory;
+﻿using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Newtonsoft.Json;
 using GC = FrontendServer.GlobalConstants;
 
@@ -49,8 +47,10 @@ namespace FrontendServer.Base.Config
         public LoginParameters? loginParameters {  get; set; }
         public bool IsInitialized => config != null;
         public ConfigDto? Config => config;
-        public bool IsDebugMode => config != null && config.DebugMode;
-        public bool IsDebugBorder => false;
+        public bool IsDebugMode => config != null && config.User.IsDebugMode;
+        public bool IsDebugBorder => config != null && config.User.IsDebugBorder;
+        public bool IsDebugConsole => config != null && config.User.IsDebugConsole;
+        public int DebugConsoleLines => config != null ? config.User.DebugConsoleLines : 5;
 
         public void Set(ConfigDto config) => this.config = config;
 

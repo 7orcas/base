@@ -9,6 +9,7 @@
         public bool isCrudD = false;
         public bool isCrudRO = true;
         public string? pageCode;
+        public string? testString;
 
 
         public bool orCrudCUD()

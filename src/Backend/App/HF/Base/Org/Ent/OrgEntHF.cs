@@ -9,10 +9,12 @@ namespace Backend.App.HF.Base.Org.Ent
             Encoding = new OrgEncHF();
         }
 
+
         public override void Decode()
         {
             Encoding = Decode<OrgEncHF>();
         }
+
 
         //Application URLs - Override
         [NotMapped]

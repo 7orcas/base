@@ -21,6 +21,7 @@ namespace Common.DTO.Base
         public List<OrgLangDto> Languages { get; set; }
         public PasswordRuleDto PasswordRule { get; set; }
         public LoginAttemptRuleDto LoginAttemptRule { get; set; }
+        public TrialRunConfigDtoHF TrialRunConfig { get; set; }
     }
 
     public class OrgLangDto
@@ -48,6 +49,14 @@ namespace Common.DTO.Base
         public int WarningLockoutMinutes { get; set; }
         public int LockoutAttempts { get; set; } 
         public bool LockoutPasswordResetLink { get; set; }
+    }
+
+    public class TrialRunConfigDtoHF
+    {
+        public int MaxMinutes { get; set; }
+        public int MaxTrials { get; set; }
+        public int NumberFlipsPerTrial { get; set; }
+        public int TrialFrequencyMS { get; set; }
     }
 
 }

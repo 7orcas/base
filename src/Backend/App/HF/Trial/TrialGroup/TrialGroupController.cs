@@ -3,7 +3,7 @@ using Common.Validator.Base;
 using Microsoft.AspNetCore.Mvc;
 using GC = Backend.GlobalConstants;
 
-namespace Backend.App.HF.TrialGroup
+namespace Backend.App.HF.Trial.TrialGroup
 {
     //[Authorize]
     [PermissionAtt(GC.PerTrialGroup)]
@@ -36,7 +36,7 @@ namespace Backend.App.HF.TrialGroup
         [HttpGet("def")]
         public async Task<IActionResult> GetDefinition()
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var def = await _trialGroupService.GetDefinition(session);
 
             var r = new _ResponseDto
@@ -57,7 +57,7 @@ namespace Backend.App.HF.TrialGroup
         [HttpGet("search")]
         public async Task<IActionResult> GetSearch()
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var s = await GetUserCache<TrialGroupSearch>(session, SearchCacheKey);
             s = s ?? new TrialGroupSearch();
             return Ok(new _ResponseDto(s));
@@ -73,9 +73,9 @@ namespace Backend.App.HF.TrialGroup
         [HttpPost("list")]
         public async Task<IActionResult> GetTrialGroups([FromBody] TrialGroupSearch search)
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var entities = await _trialGroupService.GetTrialGroupList(session, search);
-            var list = _trialGroupService.Populate(session, entities);
+            var list = await _trialGroupService.Populate(session, entities);
 
             return Ok(new _ResponseDto
             {
@@ -94,14 +94,35 @@ namespace Backend.App.HF.TrialGroup
         [HttpGet("get/{id}")]
         public async Task<IActionResult> GetTrialGroup(long id)
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var entity = await _trialGroupService.GetTrialGroupById(id);
-            var dto = _trialGroupService.Populate(session, entity);
+            var dto = await _trialGroupService.Populate(session, entity);
 
             return Ok(new _ResponseDto
             {
                 SuccessMessage = "Ok",
                 Result = dto
+            });
+        }
+
+        /// <summary>
+        /// Get members in the trialgroup
+        /// </summary>
+        /// <param name="trialGroupId"></param>
+        /// <returns></returns>
+        [CrudAtt(GC.CrudRead)]
+        [AuditListAtt(GC.CrudReadList)]
+        [HttpGet("getmembers/{id}")]
+        public async Task<IActionResult> GetTrialGroupMembers(long id)
+        {
+            var session = HttpContext.Items["session"] as SessionEntHF;
+            var entities = await _trialGroupService.GetTrialGroupMembers(session, id);
+            var list = _trialGroupService.Populate(session, entities);
+
+            return Ok(new _ResponseDto
+            {
+                SuccessMessage = "Ok",
+                Result = list
             });
         }
 
@@ -115,7 +136,7 @@ namespace Backend.App.HF.TrialGroup
         [HttpPost("update")]
         public async Task<IActionResult> UpdateTrialGroups([FromBody] UpdateRequest<List<TrialGroupDto>> update)
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var list = update.Updates as List<TrialGroupDto>;
 
             //Validate 
@@ -136,7 +157,7 @@ namespace Backend.App.HF.TrialGroup
                 var trialGroup = await _trialGroupService.GetTrialGroupOrCreate(session, dto);
                 if (trialGroup == null) continue;
 
-                var beforeDto = _trialGroupService.Populate(session, trialGroup);
+                var beforeDto = await _trialGroupService.Populate(session, trialGroup);
                 beforeDto.IsDelete = dto.IsDelete;
                 listBefore.Add(beforeDto);
 
@@ -144,7 +165,7 @@ namespace Backend.App.HF.TrialGroup
                 if (trialGroup != null)
                 {
                     beforeDto.Id = trialGroup.Id; //link them
-                    listUpdated.Add(_trialGroupService.Populate(session, trialGroup));
+                    listUpdated.Add(await _trialGroupService.Populate(session, trialGroup));
                 }
             }
 
@@ -168,7 +189,7 @@ namespace Backend.App.HF.TrialGroup
         [HttpGet("new")]
         public async Task<IActionResult> New()
         {
-            var session = HttpContext.Items["session"] as SessionEnt;
+            var session = HttpContext.Items["session"] as SessionEntHF;
             var dto = await _trialGroupService.NewTrialGroup(session);
 
             return Ok(new _ResponseDto

@@ -1,0 +1,39 @@
+/* CSS for Button component */
+
+.generic-button {
+    min-width: 100px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+    .generic-button:hover,
+    .generic-button:focus {
+        border: none;
+        outline: none;
+        box-shadow: none;
+        filter: brightness(0.95);
+    }
+
+.generic-button-light {
+    background-color: var(--button-overlay-light) !important;
+    color: var(--button-text-color-light) !important;
+}
+
+.generic-button-dark {
+    background-color: var(--button-overlay-dark) !important;
+    color: var(--button-text-color-dark) !important;
+}
+
+.generic-button-highlight-light {
+    background-color: var(--button-highlight-overlay-light) !important;
+    color: var(--button-highlight-text-color-light) !important;
+}
+
+.generic-button-highlight-dark {
+    background-color: var(--button-highlight-overlay-dark) !important;
+    color: var(--button-highlight-text-color-dark) !important;
+}
+

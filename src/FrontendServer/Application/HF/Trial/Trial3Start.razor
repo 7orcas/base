@@ -1,0 +1,270 @@
+@inherits BasePage
+@inject NavigationManager NavigationManager
+@inject ConfigService ConfS
+@inject DebugConsoleService DebugS
+
+<div style="height:100%; overflow:auto; @GetDebugBorder("pink")">
+    <DebugInfo FileName="@ComponentName" />
+
+    @if(trialDto == null)
+    {
+        <div>GetLabel("UnKnError")</div>
+    }
+    else
+    {
+        <div style="margin: 10px 0px 0px 10px">
+
+            @if (ShowTrialConfig())
+            {
+                @if (TrialPending())
+                {
+                    <Label Size="GC.TextSize.Large" Key="TrialN"></Label>
+                }
+
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+
+                    <TextField Width=GC.TextFieldWidth.TextShort
+                                LangCode="Code"
+                                ReadOnly="@(!trialDto.IsNew())"
+                                PageStatus=@PageStatus
+                                MaxLength="@GetMaxLength(nameof(trialDto.Code))"
+                                Required="@IsRequired(nameof(trialDto.Code))"
+                                Immediate="true"
+                                @bind-Value="@trialDto.Code" />
+
+                    <TextField Width=GC.TextFieldWidth.TextLong
+                                LangCode="Comments"
+                                ReadOnly="@(!trialDto.IsNew())"
+                                PageStatus=@PageStatus
+                                MaxLength="@GetMaxLength(nameof(trialDto.Description))"
+                                Required="@IsRequired(nameof(trialDto.Description))"
+                                Immediate="true"
+                                Lines="4"
+                                Resizable="true"
+                                @bind-Value="@trialDto.Description" />
+                
+                </div>
+                                
+                <TrialParameters TrialDto="@trialDto"
+                                 ReadOnly="@(!trialDto.IsNew())"
+                                 Style="display: flex; flex-wrap: wrap; gap: 10px;"
+                                />
+
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
+                    @if (TrialPending())
+                    {
+                        <Button Action="@(() => StartTrial())" LangCode="TrialSt" />
+                    }
+                </div>
+            }
+
+            @if (ShowProgress())
+            {
+                @if (ShowStopButton())
+                {
+                    <Button Action="@(() => StopTrial())" LangCode="TrialSp" />
+                }
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
+                    <TextField Width=GC.TextFieldWidth.TextShort
+                               LangCode="Status"
+                               ReadOnly="true"
+                               @bind-Value="@trialDto.StatusDescription" />
+
+                    <NumericField Width=GC.TextFieldWidth.TextShort
+                                  LangCode="Trials"
+                                  ReadOnly="true"
+                                  @bind-Value="@trialDto.TrialCount" />
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px">
+                    <TrialCharts Dto="@trialDto"
+                                 Dynamic="true" 
+                                 ShowSummary="false"
+                                 StartChartXAxis = "@_startChartXAxis"/>
+                </div>
+            }
+
+            @if (ShowResults())
+            {
+                <div style="display:flex; flex-wrap:wrap; gap:10px; width:100%; min-width:0;">
+                    <TrialCharts Dto="@trialDto"
+                                 Dynamic="false" 
+                                 ShowSummary="true" />
+                </div>
+            }
+
+        </div>
+    }
+</div>
+
+@using System.Net
+@using MudBlazor
+@using FrontendServer.Base.Util
+@using GC = FrontendServer.GlobalConstants;
+@using FrontendServer.Base._Base;
+@using Newtonsoft.Json;
+@using Microsoft.AspNetCore.SignalR.Client;
+
+@code {
+    [Parameter] public ListModel<TrialGroupDto> Selection { get; set; } = new ListModel<TrialGroupDto>(new TrialGroupDto());
+    [Parameter] public TrialConfigDto TrialConfigDto { get; set; }  
+
+    private TrialDto trialDto;
+    private int _startChartXAxis = 0;
+    private string GetAttemptsClass() => "error-row" + DarkModeSuffix();
+    private HubConnection? _connection;
+    private bool isConnecting = false;
+    private bool isResult = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            trialDto = await GetAsync<TrialDto>(GetUrlSlash("TrialNew") + Selection.dto.Id, false);
+            trialDto.trialDataPoints ??= new List<TrialDataPointDto>();
+            trialDto.HubCount = 0;
+            StateHasChanged();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync() => await GetSignalRConnection(Selection.dto.Id);
+
+    private bool ShowTrialConfig() => true;
+    private bool TrialPending() => trialDto.Status == (int)GC.TrialStatus.Pending;
+    private bool ShowStopButton() => trialDto.Status == (int)GC.TrialStatus.Running;
+    private bool ShowProgress() => trialDto.Status == (int)GC.TrialStatus.Running;
+    private bool ShowResults() => isResult == true;
+
+    private async Task StartTrial() => ActionTrial("TrialStart");
+    private async Task StopTrial() => ActionTrial("TrialStop");
+
+    private async Task ActionTrial(string url)
+    {
+        loadStatus.SetSaving();
+        Selection.Validation = null;
+
+        if (Refresh.HasDelegate)
+            await Refresh.InvokeAsync();
+
+        var response = await PostAsync<TrialDto>(GetUrl(url), trialDto);
+        var r2 = null as _ResponseDto;
+
+        if (response.StatusCode == HttpStatusCode.OK)
+        {
+            var r1 = await response.Content.ReadAsStringAsync();
+            r2 = JsonConvert.DeserializeObject<_ResponseDto>(r1);
+        }
+
+        if (r2?.Valid == true)
+        {
+            await GetSignalRConnection(trialDto.TrialGroupId);
+            loadStatus.ResetSaving();
+            StateHasChanged();
+        }
+        else if (r2?.Validations != null)
+        {
+            Selection.Validation = new ValidationModel
+            {
+                Validation = r2.Validations[0]
+            };
+            if (Refresh.HasDelegate)
+                await Refresh.InvokeAsync();
+        }
+        else if (!string.IsNullOrEmpty(r2?.ErrorMessage))
+        {
+            loadStatus.ResetSaving();
+            StateHasChanged();
+            await OpenOkDialog(GetLabel("Error"), r2?.ErrorMessage);
+        }
+
+    }
+
+    private async Task GetSignalRConnection(long trialGroupId)
+    {
+        if (Selection == null)
+            return;
+
+        if (isConnecting)
+            return;
+
+        if (_connection is not null)
+            return;
+
+        isConnecting = true;
+
+        try
+        {
+            var url = TrialConfigDto.TrialProgressHubUrl;
+
+            ConsoleDebug($"SignalR connecting, url:" + url);
+
+            _connection = new HubConnectionBuilder()
+                .WithUrl(url, options =>
+                {
+                    options.AccessTokenProvider = async () =>
+                    {
+                        ConsoleDebug($"Connecting to SignalR");
+                        await ValidateAccess(); 
+                        var token = await ConfS.GetToken();
+                        ConsoleDebug($"Connected to SignalR");
+                        return token;
+                    };
+                })
+                .WithAutomaticReconnect()
+                .Build();
+
+
+            _connection.On<TrialDto, List<TrialDataPointDto>>(
+                TrialConfigDto.TrialProgressChanged,
+               async (dto, dataPoints) =>
+                {
+                    trialDto.Id = dto.Id;
+                    trialDto.Status = dto.Status;
+                    trialDto.StatusDescription = dto.StatusDescription;
+                    trialDto.TrialCount = dto.TrialCount;
+                    trialDto.trialDataPoints.AddRange(dataPoints);
+                    if (trialDto.HubCount != dto.HubCount - 1)
+                        _startChartXAxis = dto.TrialCount - dataPoints.Count;
+                    trialDto.HubCount = dto.HubCount;
+
+                    if (trialDto.Status == (int)GC.TrialStatus.Completed && !isResult)
+                        await LoadRecord(trialDto);
+
+                    InvokeAsync(StateHasChanged);
+                });
+
+            await _connection.StartAsync();
+
+            await _connection.InvokeAsync(
+                "Subscribe",
+                trialGroupId.ToString());
+            ConsoleDebug($"Subscribed to {trialGroupId}");
+        }
+        catch (Exception ex)
+        {
+            ConsoleDebug($"SignalR connect error: {ex.Message}");
+            Console.WriteLine(ex);
+        }
+        finally
+        {
+            isConnecting = false;
+        }
+
+    }
+
+    public async Task LoadRecord(TrialDto dto)
+    {
+        trialDto = await GetAsync<TrialDto>(GetUrlSlash("TrialGet") + dto.Id, false);
+        isResult = true;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_connection is not null)
+        {
+            await _connection.DisposeAsync();
+        }
+    }
+
+
+}
+

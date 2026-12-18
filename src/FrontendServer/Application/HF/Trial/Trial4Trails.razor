@@ -1,22 +1,12 @@
 @inherits BasePage
-@attribute [Route(AppRoutes.TrialGroupRoute)]
-@attribute [PageCode(AppRoutes.TrialGroupPageCode)]
-@attribute [PagePermission(GC.PerTrialGroup)]
 @attribute [Authorize]
+@inject IDialogService DialogService;
+@inject ConfigService ConfS
 
+<ConfirmNavigation List="listTrails" />
+<DebugInfo FileName="@ComponentName" />
 
-<ConfirmNavigation List="list" />
-
-<div style="height:100%; display:flex; flex-direction:column; @GetDebugBorder("yellow")">
-
-    <HeaderThin @key=pageStatus.pageCode
-            TitleKey="TrialsGrp"
-            PageCode=@pageStatus.pageCode
-            PageStatus="@pageStatus"
-            ToolBarButtonsLeft="toolBarButtonsLeft"
-            ToolBarButtonsRight="toolBarButtonsRight" />
-
-    <div style="margin-top:10px; border-bottom: 1px solid #ccc; margin-bottom:2px;"></div>
+<div style="height:100%; min-height:0; display:flex; flex-direction:column; @GetDebugBorder("yellow")">
 
     @if (loadStatus.IsError)
     {
@@ -28,30 +18,27 @@
     {
         <Loading LoadStatus=@loadStatus />
         
-        <MudGrid Class="no-wrap-grid" Spacing="0" Style="@($"flex:1; min-height:0; height:0;{GetDebugBorder("orange")}")">
+        <MudGrid Class="no-wrap-grid" Spacing="0" Style="@($"flex:1; min-height:0; height:0; overflow: hidden;")">
 
             @if (listUtil.ShowList)
             {
                 <!-- Left Side List -->
-                <MudItem xs="2" Style="height:100%; display:flex; flex-direction:column; min-height:0; max-width:300px;">
-                    <MudPaper Elevation="0" Outlined="true" Style="flex:1; min-height:0; display:flex; flex-direction:column;">
-                        <ListPanel TDto="TrialGroupDto"
-                                   List="@list" 
-                                   CodeKey="Code"
-                                   OnItemSelected="@OnItemSelected" />
+                <MudItem xs="4" Style="height:100%; min-height:0; display:flex; flex-direction:column; max-width:300px;">
+                    <MudPaper Elevation="0" Outlined="true" Style="flex:1; min-height:0; overflow:hidden; flex-direction:column;">
+                        <Trial40List List="@listTrails" 
+                                     OnItemSelected="@OnItemSelected" />
                     </MudPaper>
                 </MudItem>
             }
             <!-- Right Side Details -->
-            <MudItem xs="10" Style="height:100%; display:flex; flex-direction:column; min-height:0;">
-                <MudPaper Elevation="0" Outlined="false" Style="flex:1; min-height:0; overflow:auto; padding-right:20px;">
-                    <TrialGroupDetailPanel Selections="listUtil.Selections"
-                                      Refresh="@Refresh"
-                                      PageStatus="@pageStatus" 
-                                      FieldDefinitionUtil="@fieldDefinitionUtil" />
+            <MudItem xs="8" Style="height:100%; min-height:0; display:flex; flex-direction:column;">
+                <MudPaper Elevation="0" Outlined="false" Style="flex:1; min-height:0; overflow:hidden; padding-right:20px;">
+                    <Trial41Detail Selections="listUtil.Selections"
+                                   Refresh="@Refresh"
+                                   PageStatus="@PageStatus"
+                                   FieldDefinitionUtil="@FieldDefinitionUtil" />
                 </MudPaper>
             </MudItem>
-
         </MudGrid>
     }
 </div>
@@ -63,20 +50,14 @@
 @using GC = FrontendServer.GlobalConstants;
 @using FrontendServer.Base._Base;
 @using Newtonsoft.Json;
-@inject IDialogService DialogService;
 
 @code {
-    private List<ListModel<TrialGroupDto>> list = new List<ListModel<TrialGroupDto>>();
-    private ListUtil<TrialGroupDto> listUtil = new ListUtil<TrialGroupDto>();
-    private MudTable<ListModel<TrialGroupDto>> _listTable;
-    private FieldDefinitionUtil fieldDefinitionUtil;
+    [Parameter] public ListModel<TrialGroupDto> Selection { get; set; } = new ListModel<TrialGroupDto>(new TrialGroupDto());
+    [Parameter] public Dictionary<long, List<ListModel<TrialDto>>> TrailDic { get; set; }
 
-
-    protected override async Task OnInitializedAsync()
-    {
-        var defs = await GetDefinition(GetUrl("TrialGroupDef"));
-        fieldDefinitionUtil = new FieldDefinitionUtil(defs);
-    }
+    private List<ListModel<TrialDto>> listTrails = new List<ListModel<TrialDto>>();
+    private ListUtil<TrialDto> listUtil = new ListUtil<TrialDto>();
+    private MudTable<ListModel<TrialDto>> _listTable;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -104,7 +85,7 @@
 
     private async Task Search()
     {
-        bool confirmed = true;
+        bool confirmed = true; 
         var ok = await ConfirmNavigationIsOk();
         if (!ok)
         {
@@ -114,32 +95,31 @@
 
         if (confirmed)
         {
-            var search = null as TrialGroupSearch;
+            var search = await GetAsync<TrialSearch>(GetUrl("TrialSearch"), false);
+            search.TrailGroupId = Selection.Id;
+            listUtil.Clear();
+            await LoadList(search);
 
-            if (false) //FIX ME Have search config
-            {
-                var result = await OpenSearchDialog<TrialGroupSearchDialog>();
-                if (!result.Canceled)
-                {
-                    listUtil.Clear();
-                    search = (TrialGroupSearch)result.Data;
-                }
-            }
-            else
-                search = new TrialGroupSearch();
-
-            if (search != null)
-                await LoadList(search);
+            //           var result = await OpenSearchDialog<TrialSearchDialog>();
+            //           if (!result.Canceled)
+            //           {
+            //               listUtil.Clear();
+            //               var data = (TrialSearch)result.Data;
+            //               await LoadList(data);
+            //           }
         }
     }
 
-    
-    private async Task LoadList(TrialGroupSearch search)
-    {
-        var response = await PostAsync<_ResponseDto, TrialGroupSearch>(GetUrl("TrialGroupList"), search);
 
-        list.Clear();
-        List<TrialGroupDto> listX = null;
+    private async Task LoadList(TrialSearch search)
+    {
+        var response = await PostAsync<_ResponseDto, TrialSearch>(GetUrl("TrialList"), search);
+
+        listTrails.Clear();
+        if (TrailDic != null && TrailDic.ContainsKey(search.TrailGroupId))
+            TrailDic.Remove(search.TrailGroupId);
+       
+        List<TrialDto> listX = null;
 
         if (response.StatusCode == HttpStatusCode.OK)
         {
@@ -147,7 +127,7 @@
             var dto = JsonConvert.DeserializeObject<_ResponseDto>(r);
 
             if (dto.Valid)
-                listX = JsonConvert.DeserializeObject<List<TrialGroupDto>>(dto.Result.ToString());
+                listX = JsonConvert.DeserializeObject<List<TrialDto>>(dto.Result.ToString());
 
         }
 
@@ -156,33 +136,31 @@
         else
         {
             listUtil.ShowList = true;
-            foreach (var u in listX)
-            {
-                list.Add(new ListModel<TrialGroupDto>(u));
-            }
+            foreach (var u in listX.OrderByDescending(x => x.Started))
+                listTrails.Add(new ListModel<TrialDto>(u));
+            
+            TrailDic[search.TrailGroupId] = listTrails;
         }
 
-        if (list == null) { } //ToDo probably expired login
+        if (listTrails == null) { } //ToDo probably expired login
         else
         {
-            if (list.Count > 0)
-                LoadRecord(list[0]);
+            if (listTrails.Count > 0)
+                LoadRecord(listTrails[0]);
         }
         StateHasChanged();
     }
 
-    private void Refresh() => StateHasChanged();
-
-    private async Task OnItemSelected(ListModel<TrialGroupDto> r)
+    private async Task OnItemSelected(ListModel<TrialDto> r)
     {
         await LoadRecord(r);
     }
 
-    private async Task LoadRecord(ListModel<TrialGroupDto> dto)
+    private async Task LoadRecord(ListModel<TrialDto> dto)
     {
         if (!dto.IsLoaded)
         {
-            var record = await GetAsync<TrialGroupDto>(GetUrlSlash("TrialGroupGet") + dto.Id, false);
+            var record = await GetAsync<TrialDto>(GetUrlSlash("TrialGet") + dto.Id, false);
             dto.Load(record);
         }
 
@@ -190,13 +168,15 @@
         StateHasChanged();
     }
 
+    
+
     private async Task SaveAsync()
     {
         //Get records to be updated
-        var updates = new List<ListModel<TrialGroupDto>>();
-        for (int i = 0; i < list.Count; i++)
+        var updates = new List<ListModel<TrialDto>>();
+        for (int i = 0; i < listTrails.Count; i++)
         {
-            var rec = list[i];
+            var rec = listTrails[i];
             rec.ResetValidation();
             if (rec.IsUpdateable())
                 updates.Add(rec);
@@ -205,11 +185,11 @@
 
         loadStatus.SetSaving();
 
-        var updatesX = new UpdateRequest<List<TrialGroupDto>>()
+        var updatesX = new UpdateRequest<List<TrialDto>>()
         {
             Updates = updates.Select(x => x.dto).ToList()
         };
-        var response = await PostAsync<List<TrialGroupDto>>(GetUrl("TrialGroupUpdate"), updatesX);
+        var response = await PostAsync<List<TrialDto>>(GetUrl("TrialUpdate"), updatesX);
 
         var r2 = null as _ResponseDto;
 
@@ -228,12 +208,12 @@
 
         if (r2.Valid)
         {
-            List<TrialGroupDto> dtos = JsonConvert.DeserializeObject<List<TrialGroupDto>>(r2.Result.ToString());
+            List<TrialDto> dtos = JsonConvert.DeserializeObject<List<TrialDto>>(r2.Result.ToString());
 
-            var deletes = new List<ListModel<TrialGroupDto>>();
-            for (int i = 0; i < list.Count; i++)
+            var deletes = new List<ListModel<TrialDto>>();
+            for (int i = 0; i < listTrails.Count; i++)
             {
-                var rec = list[i];
+                var rec = listTrails[i];
                 var recU = updates.FirstOrDefault(x => x.Id == rec.Id);
 
                 if (recU == null) continue; 
@@ -244,7 +224,7 @@
                     continue;
                 }
 
-                var dto = null as TrialGroupDto;
+                var dto = null as TrialDto;
                 if (rec.IsNew())
                     dto = dtos.FirstOrDefault(x => x.Code == rec.dto.Code);
                 else
@@ -260,7 +240,7 @@
             foreach (var rec in deletes)
             {
                 listUtil.Remove(rec);
-                list.Remove(rec);
+                listTrails.Remove(rec);
             }
 
         }
@@ -293,9 +273,9 @@
 
     public async Task<bool> ConfirmNavigationIsOk()
     {
-        for (int i = 0; list != null && i < list.Count; i++)
+        for (int i = 0; listTrails != null && i < listTrails.Count; i++)
         {
-            var dto = list[i];
+            var dto = listTrails[i];
             if (dto.IsLoaded && dto.HasChanged())
                 return false;
         }
@@ -304,10 +284,10 @@
 
     private async Task AddRecord()
     {
-        var dto = await GetAsync<TrialGroupDto>(GetUrl("TrialGroupNew"), false);
-        var rec = new ListModel<TrialGroupDto>(dto);
+        var dto = await GetAsync<TrialDto>(GetUrl("TrialNew"), false);
+        var rec = new ListModel<TrialDto>(dto);
         rec.IsLoaded = true;
-        list.Insert(0, rec);
+        listTrails.Insert(0, rec);
         OnItemSelected(rec);
     }
 

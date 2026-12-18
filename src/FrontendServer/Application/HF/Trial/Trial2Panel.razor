@@ -1,0 +1,84 @@
+@inherits BasePage
+
+@using MudBlazor
+@using GC = FrontendServer.GlobalConstants;
+@using FrontendServer.Base._Base;
+
+<DebugInfo FileName="@ComponentName" />
+<div style="height:100%; min-height:0; display:flex; flex-direction:column; overflow:hidden; @GetDebugBorder("pink")">
+
+    <div style="flex:1; height:0; min-height:0; display:flex; overflow:hidden;">
+
+        @foreach (var record in Selections.Where(x => x.IsSelected))
+        {
+            <div @key="record.Id"
+                 style="flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; padding:1px; background-color:white;">
+
+                @if (record.IsValidation())
+                {
+                    <MudExpansionPanel @key="record"
+                                       Text="@GetValidationLabel(record)"
+                                       Expanded="true"
+                                       Style="padding:1px;"
+                                       Class="@GetValidationClass(record)">
+                        <ChildContent>
+                            <ErrorPanel List="record.Validation.Messages" />
+                        </ChildContent>
+                    </MudExpansionPanel>
+                }
+
+                <MudTabs Class="trial-tabs"
+                         Rounded="true"
+                         Border="true"
+                         Elevation="1"
+                         Outlined="true"
+                         ActivePanelIndex="@GetSelectedTab(record.Id)"
+                         ActivePanelIndexChanged="@(i => _selectedTabs[record.Id] = i)">
+
+                    <MudTabPanel Text="@GetLabel("TrialSt")">
+                        <Trial3Start Selection="record"
+                                     Refresh="@Refresh"
+                                     PageStatus="@PageStatus"
+                                     FieldDefinitionUtil="@FieldDefinitionUtil"
+                                     TrialConfigDto="@TrialConfigDto" />
+                    </MudTabPanel>
+
+                    <MudTabPanel Text="@GetLabel("Trials")">
+                        <Trial4Trails Selection="record"
+                                      TrailDic="@TrailDic"
+                                      Refresh="@Refresh"
+                                      PageStatus="@PageStatus" 
+                                      FieldDefinitionUtil="@FieldDefinitionUtil" />
+                    </MudTabPanel>
+
+                    <MudTabPanel Text="@GetLabel("TrialGrpSb")">
+                        <Trial5Members Selection="record"
+                                       Refresh="@Refresh"
+                                       PageStatus="@PageStatus" 
+                                       FieldDefinitionUtil="@FieldDefinitionUtil" />
+                    </MudTabPanel>
+
+                </MudTabs>
+
+            </div>
+        }
+
+    </div>
+</div>
+
+@code {
+    [Parameter] public List<ListModel<TrialGroupDto>> Selections { get; set; } = new List<ListModel<TrialGroupDto>>();
+    [Parameter] public TrialConfigDto TrialConfigDto { get; set; }
+    [Parameter] public Dictionary<long, List<ListModel<TrialDto>>> TrailDic { get; set; }
+
+    private Dictionary<long, int> _selectedTabs = new();
+
+    private int GetSelectedTab(long id)
+    {
+        if (!_selectedTabs.ContainsKey(id))
+            _selectedTabs[id] = 0;
+
+        return _selectedTabs[id];
+    }
+
+}

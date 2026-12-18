@@ -1,85 +1,283 @@
+SysA,Bitte wenden Sie sich an Ihren Systemadministrator
+Oops,Hoppla|| etwas ist schiefgelaufen! Bitte wenden Sie sich an Ihren Systemadministrator.
+UnKnError,Ein unerwarteter Fehler ist aufgetreten.
+PWait,Bitte warten ...
 New,Neu
+AddN,Neu hinzufügen
+Edit,Bearbeiten
+EditM,Bearbeitungsmodus
+ViewM,Ansichtsmodus
 Close,Schließen
 Delete,Löschen
+Send,Senden
+Cancel,Abbrechen
+Search,Suchen
+SearchIn,Ungültige Suche
+SearchRM,Suche merken
+Invalid,Ungültig
+Active,Aktiv
+InActive,Inaktiv
 On,Ein
 Off,Aus
+FilterX,Filter ...
+SaveRec,Speichern
+SaveChg,Änderungen speichern
+Assigned,Zugewiesen
+Verify,Überprüfen
+MaxV,Maximalwert überschritten (%%)
+MinV,Minimalwert unterschritten (%%)
+MaxSR,Maximale Anzahl zurückgegebener Datensätze
+Default,Standard
+Updated,Aktualisiert
+Updates,Aktualisierungen
 Org,Organisation
 Orgs,Organisationen
-Orgs-s,Orgs
-OrgNr,Org.-Nr.
+OrgD,Standardorganisation
+Orgs-s,Organisationen
+OrgNr,Organisationsnr.
 OrgSub,Konfiguration der Organisation
+OrgAc,In Organisation aktiv
+OrgRM,Angemeldet bleiben aktiviert
+OrgMas,Identitätswechsel aktiviert
+OrgPWR,Passwortzurücksetzung aktiviert
+OrgSU,Selbstregistrierung aktiviert
+OrgER,E-Mail erforderlich aktiviert
+OrgEV,E-Mail verifiziert aktiviert
+OrgEH,HTML-E-Mail aktiviert
+OrgWA,Warnung: Nach #Versuchen
+OrgWP,Warnung: Link zum Zurücksetzen des Passworts anzeigen
+OrgWLO,Warnung: Sperrdauer in Minuten
+OrgLOA,Sperrung: Nach #Versuchen
+OrgLOP,Sperrung: Link zum Zurücksetzen des Passworts anzeigen
 Conf,Konfiguration
 ConfSub,Benutzerkonfiguration
 ChgPw,Passwort ändern
+PwChg,Passwort geändert
 PW,Passwort
+PWn,Neues Passwort
+PWc,Passwort bestätigen
+PWsw,Passwort anzeigen
 PWs,Passwörter
-PWmc,Muss Groß- und Kleinbuchstaben enthalten
-PWNonLet,Muss Nicht-Buchstaben enthalten
+PWx,Passwörter stimmen nicht überein
+PWr,Passwortregeln
+PWsr,Passwortregeln anzeigen
+PWhr,Passwortregeln ausblenden
+PWmc,Groß- und Kleinbuchstaben erforderlich
+PWSp,Muss ein Sonderzeichen enthalten
+PWNonLet,Muss ein Zeichen enthalten|| das kein Buchstabe ist
 PWNum,Muss eine Zahl enthalten
-PWAt,Max. Anzahl der Anmeldeversuche
-PWReset1,Wenn ein Konto mit der angegebenen E-Mail-Adresse verknüpft ist|| wird in Kürze ein Link zum Zurücksetzen des Passworts gesendet.
-PWReset2,Bitte überprüfen Sie Ihren Posteingang sowie den Spam-/Junk-Ordner.
+PWAt,Maximale Anzahl der Anmeldeversuche
+PWReset0,Bitte geben Sie Ihre E-Mail-Adresse ein|| um das Zurücksetzen Ihres Passworts anzufordern.
+PWReset1,Wenn mit der angegebenen E-Mail-Adresse ein Konto verknüpft ist|| wird in Kürze ein Link zum Zurücksetzen des Passworts gesendet.
+PWReset2,Bitte prüfen Sie Ihren Posteingang und Ihre Spam-/Junk-Ordner.
 PWReset3,Aus Sicherheitsgründen können wir nicht bestätigen|| ob eine E-Mail-Adresse registriert ist.
 PWReset,Passwort zurücksetzen
+PWResetES,E-Mail zum Zurücksetzen des Passworts gesendet
 PWResetRsp,Ihr Passwort wurde erfolgreich geändert.
-LEx,Anmeldung abgelaufen|| bitte erneut anmelden.
+PWResetErr1,Ungültiges oder abgelaufenes Token|| bitte versuchen Sie es erneut
+PWResetErr2,Ihr Konto ist inaktiv
+PWResetErr3,Ungültiges Passwort|| es muss den Passwortregeln entsprechen
+PWResetErr4,Ihre E-Mail-Adresse ist erforderlich
+NotRobot,Ich bin kein Roboter
+NotRobotConfirm,Bitte bestätigen Sie|| dass Sie kein Roboter sind
+Email,E-Mail
+EmailInvalid,Ungültige E-Mail-Adresse
+EmailEx,E-Mail-Adresse existiert bereits
+EmailVL,Ihre E-Mail-Adresse muss vor der Anmeldung verifiziert werden
+EmailV,E-Mail-Adresse verifizieren
+EmailVS,E-Mail-Adresse verifiziert
+EmailVSX,E-Mail-Adresse ist bereits verifiziert
+EmailVM,Sie können sich jetzt anmelden
+EmailVX,E-Mail-Verifizierung ist abgelaufen|| bitte wenden Sie sich an den IT-Support
+EmailVZ,E-Mail verifiziert
+MfaC,MFA-Konfiguration
+Mfa1,Mit Microsoft Authenticator scannen
+Mfa2,Oder diesen Schlüssel manuell eingeben
+Mfa3,Code aus Microsoft Authenticator eingeben
+MfaEr,MFA-Einrichtung konnte nicht geladen werden
+LEx,Anmeldung abgelaufen|| bitte melden Sie sich erneut an.
 BConf,Basiskonfiguration
+Code,Code
+Desc,Beschreibung
+Comments,Kommentare
 Lang,Sprache
+LangCode,Sprachcode
+LangKey,Sprachschlüssel
 Langs,Sprachen
 LangCodeV,Sprachvariante
 Label,Bezeichnung
-SaveRec,Speichern
-SaveChg,Änderungen speichern
+LabelA,Bezeichnungsverwaltung
+Labels,Bezeichnungen
+LabelSr,Bezeichnungssuche
+LabelHK,Fehlende Bezeichnung hervorheben
+Variant,Variante
+LabelEdit,Bezeichnung bearbeiten
+Tooltip,Tooltip
 Config,Konfiguration
 ConfigG,Allgemeine Konfiguration
+ConfigD,Detailkonfiguration
 UnsavedC,Es gibt ungespeicherte Änderungen. Trotzdem verlassen?
-LenMax,Max. Länge
-LenMin,Min. Länge
+UnsavedS,Es gibt ungespeicherte Änderungen|| möchten Sie diese verwerfen?
+Confirm,Bestätigen
+LenMax,Maximale Länge
+LenMin,Minimale Länge
 Nr,Nummer
-AdminM,Admin
+AdminM,Administration
+AdminO,Nur Administratoren
+AdminEO,Nur Administratoren dürfen bearbeiten
+AdminU,Benutzerverwaltung
+AdminL,Sprachverwaltung
 Role,Rolle
 Roles,Rollen
-RoleSub,Rollen enthalten Berechtigungen. Berechtigungen sind kumulativ|| d. h.|| sie kombinieren sich zur maximalen Autorisierung des Benutzers.
+RoleSub,Rollen enthalten Berechtigungen. Berechtigungen sind kumulativ|| d. h.|| sie werden kombiniert und gewähren dem Benutzer die größtmögliche Berechtigung.
 RoleA,Neue Rolle hinzufügen
+RoleAc,Rolle aktiv
 RoleEN,Rollennamen bearbeiten
+EffFrom,Gültig ab
+EffTo,Gültig bis
+EffID,Gültigkeitsdaten anwenden
 MachSub,Maschinendatensatz
 NAuth,Nicht autorisiert
-NAuthX,Sie sind nicht berechtigt|| diese Seite anzusehen
+NAuthX,Sie sind nicht berechtigt|| diese Seite anzuzeigen
 NAuthA,Bitte wenden Sie sich an Ihren Systemadministrator|| um Zugriff zu erhalten
 UserPerm,Benutzerberechtigungen
-UserPermSub,Benutzerberechtigungen mit entsprechenden CRUD- (Create|| Read|| Update|| Delete) Einstellungen
+UserPermSub,Benutzerberechtigungen mit den jeweiligen CRUD-Einstellungen (Erstellen|| Lesen|| Aktualisieren|| Löschen)
 Perm,Berechtigung
 Perms,Berechtigungen
-PermNr,Berechtigungs-Nr.
+PermNr,Berechtigungsnr.
+PermNoC,Keine Berechtigung zum Ändern
 Crud,CRUD
+CrudO,CRUD-Vorgänge
 Crud.C,Erstellen
 Crud.R,Lesen
+Crud.L,Liste lesen
 Crud.U,Aktualisieren
 Crud.D,Löschen
+Action,Aktion
 PermAll,Alle Berechtigungen
 PermEff,Effektive Berechtigungen
 User,Benutzer
+Users,Benutzer
+UserAdm,Benutzerverwaltung
+UserSr,Benutzersuche
 UserName,Benutzername
-UserNameM,Maskierter Benutzername
+UserNameM,Benutzername für Identitätswechsel
+UserNameEx,Benutzername existiert bereits
 UserRs,Benutzerrollen
+UserAc,Konto
+UserLO,Benutzer ist gesperrt
+LO,Gesperrt
 LDM,Hell-/Dunkelmodus
 Logout,Abmelden
 Login,Anmelden
+LoginUP,Ungültiger Benutzername und/oder ungültiges Passwort
+LoginXPX,Maximale Anzahl der Anmeldeversuche erreicht|| Ihre Anmeldung ist gesperrt.
+LoginWP,Warnung: Sie haben %% Anmeldeversuche erreicht.
+LoginAX,Die maximale Anzahl der Anmeldeversuche beträgt %%.
+LoginA,Anmeldeversuche.
+LoginWPX,Ihre Anmeldung ist für %% Minuten gesperrt.
+LoginLO,Ihre Anmeldung ist bis %% gesperrt
+LoginIL,Ihre Anmeldung ist inaktiv
+LoginAS,Sie sind nicht für den Zugriff auf %% eingerichtet
+LoginIA,Ihr Konto bei %% ist inaktiv
 Audit,Audit
+AuditSr,Audit-Suche
+AuditND,Keine Details
+FromD,Von Datum
+ToD,Bis Datum
+FromT,Von Uhrzeit
 ValE,Validierungsfehler
-ValT,Es gibt Validierungsfehler|| Speichern nicht erfolgreich.
+ValM,Validierungsmeldung
+ValMs,Validierungsmeldungen
+ValT,Es liegen Validierungsfehler vor|| Speichern fehlgeschlagen.
 ValTs,Bitte beheben Sie die Fehler und speichern Sie erneut.
+Error,Fehler
+Warning,Warnung
 InvR,Ungültige Datensätze
-InvO,Ungültige Org.-Nr.
+InvO,Ungültige Organisationsnr.
 InvF,Feld darf nicht leer sein
+InvU,Feld muss eindeutig sein
 InvL,Feld überschreitet die maximale Länge (%%)
+InvS,Feld darf keine Leerzeichen enthalten
+InvSp,Feld darf keine Sonderzeichen enthalten
 InvCE,Code existiert bereits
 InvCD,Doppelter Code
 InvUD,Dieser Datensatz wurde seit dem Laden geändert (%%)
 Entity,Entität
+EntityId,Entitäts-ID
 Field,Feld
-Message,Nachricht
+Message,Meldung
 RemMe,Angemeldet bleiben
-ForgotUP,Benutzername / Passwort vergessen?
-SignUp,Registrieren
+ForgotUP,Passwort vergessen?
+SignUp,Konto erstellen
+SignUpSuccess,Ihre Kontoanfrage wurde erfolgreich übermittelt
+SignUpFail,Registrierung fehlgeschlagen
+SignUp1,Erfolg! Ein neues Konto wurde erstellt.
+SignUp2,Eine E-Mail zur Bestätigung Ihrer Registrierung wurde gesendet.
+SignUp3,Bitte prüfen Sie Ihren Posteingang und Ihre Spam-/Junk-Ordner.
+CaptchaS,ReCAPTCHA erfolgreich verifiziert
+CaptchaE,ReCAPTCHA-Verifizierung fehlgeschlagen
+CaptchaR,ReCAPTCHA ist erforderlich
+Val0,Darf nicht leer sein
+Val1,Darf keine Leerzeichen enthalten
+Ver,Version
+VerX,Dieser Datensatz wurde am %% geändert und ist veraltet. Sie müssen ihn neu laden.
+VerC,Versionskonflikt
+Clas,Klassifizierung
+Chat,Chat
+ApiKey,API-Schlüssel
+Visable,Sichtbar
+Editable,Bearbeitbar
+TextS,Textsuche
+TextSC,Enthält
+TextSS,Beginnt mit
+TextSE,Exakte Übereinstimmung
+TextD,Texttrennzeichen
+TextDN,Keines
+TextDO,Komma (ODER)
+Unaccent,Akzentunabhängige Suche
+Diffs,Unterschiede
+Group,Gruppe
+Status,Status
+Trial,Versuch
+Trials,Versuche
+TrialN,Neuer Versuch
+TrialP,Versuchsparameter
+TrialSb,Zufallszahlenversuche
+TrialSr,Versuchssuche
+TrialSt,Versuch starten
+TrialSp,Versuch stoppen
+TrialCn,Versuch abbrechen
+TrailSd,Gestartet
+TrailF,Beendet
+TrialR,Versuchsergebnisse
+TrialRc,Anzahl der Versuche
+TrialRp,Prozentsatz der Einsen
+TrialRz,Z-Wert
+TrialRzA,Absoluter Z-Wert
+TrailRan,Zufälligkeit
+TrialMnx,Maximale Anzahl an Minuten
+TrialMnC,Max. Minuten (bei 0 ignorieren)
+TrialMx,Maximale Anzahl an Versuchen
+TrialMxC,Max. Versuche (bei 0 ignorieren)
+TrialFreq,Versuchshäufigkeit (Millisekunden)
+TrialFlp,Würfe pro Versuch
+TrialGrp,Versuchsgruppe
+TrialsGrp,Versuchsgruppen
+TrialGrpSb,Personen in dieser Gruppe
+TrialGrpSr,Versuchsgruppensuche
+TrialSt0,Ausstehend
+TrialSt1,Läuft
+TrialSt2,Abgeschlossen
+TrialSt3,Fehlgeschlagen
+TrialSt4,Unbekannt
+TrialEr1,Versuch nicht gefunden
+TrialEr2,Versuch wurde nicht gestartet
+TrialEr3,Es kann jeweils nur ein Versuch laufen
+TrialEr4,Versuch konnte nicht abgebrochen werden
+Members,Mitglieder
+DebugM,Debug-Modus
+DebugB,Debug-Rahmen
+DebugC,Debug-Konsole
+DebugCL,Debug-Konsolenzeilen
 <LAST>,<LAST LINE>

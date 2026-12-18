@@ -112,20 +112,28 @@ else
         var response = await PostAsync<List<ConfigDto>>(GetUrl("ConfigUpdate"), updatesX);
 
         var r2 = null as _ResponseDto;
+        var errorMessage = "";
 
         if (response.StatusCode == HttpStatusCode.OK)
         {
             var r1 = await response.Content.ReadAsStringAsync();
             r2 = JsonConvert.DeserializeObject<_ResponseDto>(r1);
+            if (!r2.Valid)
+                errorMessage = r2?.ErrorMessage != null ? r2?.ErrorMessage : GetLabel("UnKnError");
             configDto.ClearHash();
             configDto.HashMe();
             LS.Load(configDto.dto.Label.LangCode);
         }
         else
         {
+            errorMessage = r2?.ErrorMessage != null ? r2?.ErrorMessage : GetLabel("UnKnError");
+        }
+
+
+        if (!string.IsNullOrEmpty(errorMessage))
+        {
             loadStatus.ResetSaving();
-            StateHasChanged();
-            await OpenOkDialog(GetLabel("Error"), r2?.ErrorMessage);
+            await OpenOkDialog(GetLabel("Error"), errorMessage);
             return;
         }
 

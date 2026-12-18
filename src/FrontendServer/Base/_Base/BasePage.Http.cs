@@ -25,6 +25,7 @@ namespace FrontendServer.Base._Base
 
         public async Task ValidateAccess()
         {
+            ConsoleDebug(ComponentName, $"Validate Access called");
             var refreshUrl = "";
 
             try
@@ -41,25 +42,35 @@ namespace FrontendServer.Base._Base
                 if (expiry)
                     refreshUrl = GC.URL_token_refresh_current;
             }
-            catch
+            catch (Exception ex)
             {
+                ConsoleDebug(ComponentName, $"ValidateAccess token test failed: {ex}");
                 refreshUrl = GC.URL_token_refresh_expired;
             }
 
             if (!string.IsNullOrEmpty(refreshUrl))
             {
-                var clientU = await GetClientU();
-                var refreshTokenString = "";
-                var r1 = await PS.GetAsync<string>(GC.RefreshTokenCacheKey);
-                if (r1.Success)
-                    refreshTokenString = r1.Value;
+                try
+                {
+                    ConsoleDebug(ComponentName, $"Refreshing token");
+                    var clientU = await GetClientU();
+                    var refreshTokenString = "";
+                    var r1 = await PS.GetAsync<string>(GC.RefreshTokenCacheKey);
+                    if (r1.Success)
+                        refreshTokenString = r1.Value;
 
-                var response = await clientU.GetAsync(refreshUrl + "/" + refreshTokenString);
-                var r2 = await response.Content.ReadAsStringAsync();
-                var dto = JsonConvert.DeserializeObject<_ResponseDto>(r2);
-                var tokenDto = JsonConvert.DeserializeObject<LoginTokenDto>(dto.Result.ToString());
-                await PS.SetAsync(GC.TokenCacheKey, tokenDto.AccessToken);
-                await PS.SetAsync(GC.RefreshTokenCacheKey, tokenDto.RefreshToken);
+                    var response = await clientU.GetAsync(refreshUrl + "/" + refreshTokenString);
+                    var r2 = await response.Content.ReadAsStringAsync();
+                    var dto = JsonConvert.DeserializeObject<_ResponseDto>(r2);
+                    var tokenDto = JsonConvert.DeserializeObject<LoginTokenDto>(dto.Result.ToString());
+                    await PS.SetAsync(GC.TokenCacheKey, tokenDto.AccessToken);
+                    await PS.SetAsync(GC.RefreshTokenCacheKey, tokenDto.RefreshToken);
+                }
+                catch (Exception ex)
+                {
+                    ConsoleDebug(ComponentName, $"Refreshing token failed: {ex}");
+                    refreshUrl = GC.URL_token_refresh_expired;
+                }
             }
 
         }

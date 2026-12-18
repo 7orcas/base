@@ -34,7 +34,7 @@ public abstract class BaseService : SqlUtils
     //    entity.Description = GetDescription(r);
     //    entity.Encoded = GetEncoded(r);
     //    //entity.Encoded = (string)r["Encoded"]; // Force Error, testing
-    //    entity.Updated = GetUpdated(r);
+    //    entity.Timestamp = GetUpdated(r);
     //    entity.Version = GetVersion(r);
     //    entity.IsActive = IsActive(r);
 
